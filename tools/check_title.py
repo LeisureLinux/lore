@@ -68,7 +68,7 @@ CORE = {
     "raspberrypi", "jetson", "orangepi", "rockchip", "allwinner",
     # AI / 模型
     "openai", "anthropic", "claude", "gpt", "chatgpt", "gemini", "llama",
-    "mistral", "deepseek", "kimi", "qwen", "gemini", "copilot", "codex",
+    "mistral", "deepseek", "kimi", "qwen", "qwen3", "gemini", "copilot", "codex",
     "cursor", "windsurf", "zed", "vscode", "codeberg", "github", "gitlab",
     "gitea", "sourcehut",
     # 其它
