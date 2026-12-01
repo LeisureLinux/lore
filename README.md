@@ -18,6 +18,7 @@
 | 日期 | 标题 | 领域 |
 |------|------|------|
 | 2026-12-02 | [NGINX HTTP/2 UAF：残留标记让 DNS 内存被释放两次](https://freelamp.com/articles/2026-12-02_nginx-http2-cve-2026-123633-uaf/) | NGINX · HTTP/2 · CVE-2026-123633 · use-after-free · DNS resolver · ASan · Unit 42 · 1.31.9 · 技术解读 |
+| 2026-11-30 | [Linus 怒斥 4.1 万行 AI 补丁：RC 阶段不是倒垃圾的时候](https://freelamp.com/articles/2026-11-30_linus-torvalds-ai-kunit-pull-rant/) | Linus · Linux 内核 · ext4 · KUnit · AI 生成 · 合并窗口 · LKML · 技术解读 |
 | 2026-11-30 | [EasyDNS 泄露客户 AWS 密钥：把长期凭证交给第三方的代价](https://freelamp.com/articles/2026-11-30_easydns-breach-aws-keys-byok/) | EasyDNS · AWS · BYOK · Route53 · SHA-256 · IAM · 凭证泄露 · 安全 · 技术解读 |
 | 2026-11-29 | [Dracut 远程解锁 LUKS 根分区：SSH 进去输密码](https://freelamp.com/articles/2026-11-29_dracut-sshd-unlock-luks-over-ssh/) | Dracut · dracut-sshd · LUKS · initramfs · SSH · Fedora · RHEL · 加密 · 技术教程 |
 | 2026-11-28 | [CISA KEV 上新之后：真正的难题不是补丁，是「我到底暴露没有」](https://freelamp.com/articles/2026-11-28_cisa-kev-time-to-know-exposure/) | CISA · KEV · CVSS · 漏洞管理 · time to know · 容器 · 供应链 · 安全 · 技术观点 |
