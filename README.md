@@ -18,6 +18,7 @@
 | 日期 | 标题 | 领域 |
 |------|------|------|
 | 2026-12-02 | [NGINX HTTP/2 UAF：残留标记让 DNS 内存被释放两次](https://freelamp.com/articles/2026-12-02_nginx-http2-cve-2026-123633-uaf/) | NGINX · HTTP/2 · CVE-2026-123633 · use-after-free · DNS resolver · ASan · Unit 42 · 1.31.9 · 技术解读 |
+| 2026-12-01 | [Debian 推理门户扩容：vLLM 团队的公司 Inferact 赞助免费额度](https://freelamp.com/articles/2026-12-01_debian-inference-portal-inferact/) | Debian · Inferact · vLLM · 推理门户 · Scaleway · LLM · 开源 · 技术解读 |
 | 2026-11-29 | [Anthropic 密码突破传闻与 21 人审查组：目前没有任何实际破解](https://freelamp.com/articles/2026-11-29_anthropic-cryptography-cirg-review-group/) | Anthropic · CIRG · 格密码 · 后量子 · RSA · 比特币 · 密码学 · 安全 · 技术解读 |
 | 2026-11-30 | [Linus 怒斥 4.1 万行 AI 补丁：RC 阶段不是倒垃圾的时候](https://freelamp.com/articles/2026-11-30_linus-torvalds-ai-kunit-pull-rant/) | Linus · Linux 内核 · ext4 · KUnit · AI 生成 · 合并窗口 · LKML · 技术解读 |
 | 2026-11-30 | [EasyDNS 泄露客户 AWS 密钥：把长期凭证交给第三方的代价](https://freelamp.com/articles/2026-11-30_easydns-breach-aws-keys-byok/) | EasyDNS · AWS · BYOK · Route53 · SHA-256 · IAM · 凭证泄露 · 安全 · 技术解读 |
