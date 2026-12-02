@@ -18,6 +18,7 @@
 | 日期 | 标题 | 领域 |
 |------|------|------|
 | 2026-12-02 | [NGINX HTTP/2 UAF：残留标记让 DNS 内存被释放两次](https://freelamp.com/articles/2026-12-02_nginx-http2-cve-2026-123633-uaf/) | NGINX · HTTP/2 · CVE-2026-123633 · use-after-free · DNS resolver · ASan · Unit 42 · 1.31.9 · 技术解读 |
+| 2026-11-30 | [RabbitMQ OAuth2 漏洞：不登录也能造管理员 token，AMQP 一起沦陷](https://freelamp.com/articles/2026-11-30_rabbitmq-oauth2-token-proxy-ghsa/) | RabbitMQ · OAuth2 · GHSA-cfvg-5q96-8mhm · AMQP · 认证绕过 · 提权 · 安全 · 技术解读 |
 | 2026-12-01 | [USB2Shell：插个 U 盘就能拿 root，锁屏也没用](https://freelamp.com/articles/2026-12-01_linux-usb2shell-cve-2026-98232/) | USB2Shell · CVE-2026-98232 · Linux 内核 · SCSI · 提权 · Sashiko · 安全 · 技术解读 |
 | 2026-11-30 | [FreeRDP 3.34 加入实验性 AV2/HEVC，AI 扫描报告多到要排队](https://freelamp.com/articles/2026-11-30_freerdp-3-34-av2-hevc-ai-security/) | FreeRDP · RDP · AV2 · HEVC · Wayland · oss-scanner · AI 安全 · 技术解读 |
 | 2026-11-30 | [Raspberry Pi OS 改每日出镜像：AI 挖洞太多，浏览器也不预装了](https://freelamp.com/articles/2026-11-30_raspberry-pi-os-daily-images-no-browser/) | Raspberry Pi · 每日镜像 · Chromium · Firefox · 默认安全 · Debian 13 · 发行版 · 技术解读 |
