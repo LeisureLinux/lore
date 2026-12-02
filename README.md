@@ -18,6 +18,7 @@
 | 日期 | 标题 | 领域 |
 |------|------|------|
 | 2026-12-02 | [NGINX HTTP/2 UAF：残留标记让 DNS 内存被释放两次](https://freelamp.com/articles/2026-12-02_nginx-http2-cve-2026-123633-uaf/) | NGINX · HTTP/2 · CVE-2026-123633 · use-after-free · DNS resolver · ASan · Unit 42 · 1.31.9 · 技术解读 |
+| 2026-11-30 | [FreeRDP 3.34 加入实验性 AV2/HEVC，AI 扫描报告多到要排队](https://freelamp.com/articles/2026-11-30_freerdp-3-34-av2-hevc-ai-security/) | FreeRDP · RDP · AV2 · HEVC · Wayland · oss-scanner · AI 安全 · 技术解读 |
 | 2026-11-30 | [Raspberry Pi OS 改每日出镜像：AI 挖洞太多，浏览器也不预装了](https://freelamp.com/articles/2026-11-30_raspberry-pi-os-daily-images-no-browser/) | Raspberry Pi · 每日镜像 · Chromium · Firefox · 默认安全 · Debian 13 · 发行版 · 技术解读 |
 | 2026-12-01 | [Debian 推理门户扩容：vLLM 团队的公司 Inferact 赞助免费额度](https://freelamp.com/articles/2026-12-01_debian-inference-portal-inferact/) | Debian · Inferact · vLLM · 推理门户 · Scaleway · LLM · 开源 · 技术解读 |
 | 2026-11-29 | [Anthropic 密码突破传闻与 21 人审查组：目前没有任何实际破解](https://freelamp.com/articles/2026-11-29_anthropic-cryptography-cirg-review-group/) | Anthropic · CIRG · 格密码 · 后量子 · RSA · 比特币 · 密码学 · 安全 · 技术解读 |
