@@ -18,6 +18,7 @@
 | 日期 | 标题 | 领域 |
 |------|------|------|
 | 2026-12-02 | [NGINX HTTP/2 UAF：残留标记让 DNS 内存被释放两次](https://freelamp.com/articles/2026-12-02_nginx-http2-cve-2026-123633-uaf/) | NGINX · HTTP/2 · CVE-2026-123633 · use-after-free · DNS resolver · ASan · Unit 42 · 1.31.9 · 技术解读 |
+| 2026-12-01 | [Google 与 Anthropic 的 AI 各自挖出 18 年老 UEFI 漏洞](https://freelamp.com/articles/2026-12-01_google-anthropic-uefi-cve-2026-97631/) | Google · Anthropic · UEFI · CVE-2026-97631 · Secure Boot · PXE · 固件 · AI 安全 · 技术解读 |
 | 2026-12-01 | [Windows PPL 被绕过：管理员权限下，EDR 可被关、LSASS 可被 dump](https://freelamp.com/articles/2026-12-01_windows-ppl-pplhost-bypass/) | Windows · PPL · PPLhost · EDR · LSASS · Credential Guard · BYOVSDLL · 安全 · 技术解读 |
 | 2026-11-30 | [IBM 开源 Granite Docling V2：PDF 转结构化数据，表格公式都不丢](https://freelamp.com/articles/2026-11-30_ibm-granite-docling-v2-open-models/) | IBM · Granite · Docling · DocLang · PDF · OCR · RAG · 开源 · 技术解读 |
 | 2026-11-30 | [RabbitMQ OAuth2 漏洞：不登录也能造管理员 token，AMQP 一起沦陷](https://freelamp.com/articles/2026-11-30_rabbitmq-oauth2-token-proxy-ghsa/) | RabbitMQ · OAuth2 · GHSA-cfvg-5q96-8mhm · AMQP · 认证绕过 · 提权 · 安全 · 技术解读 |
