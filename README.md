@@ -18,6 +18,7 @@
 | 日期 | 标题 | 领域 |
 |------|------|------|
 | 2026-12-02 | [NGINX HTTP/2 UAF：残留标记让 DNS 内存被释放两次](https://freelamp.com/articles/2026-12-02_nginx-http2-cve-2026-123633-uaf/) | NGINX · HTTP/2 · CVE-2026-123633 · use-after-free · DNS resolver · ASan · Unit 42 · 1.31.9 · 技术解读 |
+| 2026-12-02 | [NSA 要求立即迁后量子：前沿 AI 公司通报了影响在用密码的发现](https://freelamp.com/articles/2026-12-02_nsa-immediate-actions-post-quantum-cnsa2/) | NSA · CNSA 2.0 · PQC · ML-KEM · ML-DSA · 后量子 · 固件签名 · 安全 · 技术解读 |
 | 2026-12-02 | [Linux 内核 7.5 引入 in-kernel QUIC：19 版打磨才合入](https://freelamp.com/articles/2026-12-02_linux-kernel-7-5-in-kernel-quic/) | Linux 内核 · QUIC · HTTP/3 · IPPROTO_QUIC · tlshd · Samba · NFS · 技术解读 |
 | 2026-12-02 | [WireGuard 作者谈后量子：先用 256 位预共享密钥，v2 已在路上](https://freelamp.com/articles/2026-12-02_wireguard-post-quantum-v2-jason/) | WireGuard · 后量子 · PSK · ChaCha20 · versioned crypto · Jason Donenfeld · 安全 · 技术解读 |
 | 2026-12-01 | [Google Authenticator 宕机：把消除单点故障的工具做成了单点故障](https://freelamp.com/articles/2026-12-01_google-authenticator-outage-single-point/) | Google Authenticator · 2FA · MFA · CXF · passkey · FIDO2 · 单点故障 · 安全 · 技术解读 |
