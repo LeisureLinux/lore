@@ -195,7 +195,7 @@ CORE = {
     "crun", "youki", "firecracker", "cloudhypervisor", "nomad",
     "consul-template", "vault", "boundary", "teleport",
     "rustls", "boringssl", "wolfssl", "mbedtls",
-    "clickhouse", "doris", "starrocks", "tidb", "oceanbase",
+    "clickhouse", "doris", "starrocks", "tidb", "oceanbase", "laravel", "inertia", "axum", "tokio",
     "temporal", "airflow", "dagster", "prefect",
     "grafana-loki", "tempo", "mimir", "victoria", "clickhouse-operator",
     "cilium-cli", "cilium-cni", "calico-typha", "tigera",
