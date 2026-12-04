@@ -17,6 +17,7 @@
 
 | 日期 | 标题 | 领域 |
 |------|------|------|
+| 2026-12-03 | [OpenZFS 2.4.5 发布：追上 Linux 7.3 LTS，八个多月修复一次打包](https://freelamp.com/articles/2026-12-03_openzfs-2-4-5/) | OpenZFS · ZFS · Linux 7.3 · RAID-Z · DDT · ARC · 存储 · 技术解读 |
 | 2026-12-03 | [Alpine Linux 3.25 发布：容器发行版跳上 Linux 7.3 内核](https://freelamp.com/articles/2026-12-03_alpine-linux-3-25/) | Alpine Linux · 3.25 · Linux 7.3 · PostgreSQL 19 · Docker 29 · 容器 · 技术解读 |
 | 2026-12-03 | [NixOS 26.11 Zokor 发布：8486 个新包与后量子 SSH 主机密钥](https://freelamp.com/articles/2026-12-03_nixos-26-11-zokor/) | NixOS · 26.11 · Zokor · 后量子 SSH · ML-DSA 44 · Podman 6 · Python 2 · 技术解读 |
 | 2026-12-04 | [libinput 1.33 加入 Click Lock：按一下锁住鼠标键](https://freelamp.com/articles/2026-12-04_libinput-click-lock/) | libinput · Click Lock · 无障碍 · drag-lock · KWin · Wayland · Linux 桌面 · 技术解读 |
