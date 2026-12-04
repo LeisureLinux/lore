@@ -132,7 +132,7 @@ CORE = {
     "vscode", "jetbrains", "eclipse", "netbeans",
     "docker", "podman", "lxc", "incus", "systemd-nspawn",
     "syncthing", "nextcloud", "owncloud", "seafile",
-    "bitwarden", "keepass", "lastpass", "1password",
+    "bitwarden", "keepass", "lastpass", "1password", "passkey", "fido", "webauthn", "windows hello",
     "prometheus", "grafana", "zabbix", "nagios", "icinga",
     "haproxy", "keepalived", "consul", "etcd", "zookeeper",
     "openssl", "wolfssl", "mbedtls", "bearssl",
