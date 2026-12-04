@@ -17,6 +17,7 @@
 
 | 日期 | 标题 | 领域 |
 |------|------|------|
+| 2026-12-03 | [NixOS 26.11 Zokor 发布：8486 个新包与后量子 SSH 主机密钥](https://freelamp.com/articles/2026-12-03_nixos-26-11-zokor/) | NixOS · 26.11 · Zokor · 后量子 SSH · ML-DSA 44 · Podman 6 · Python 2 · 技术解读 |
 | 2026-12-04 | [libinput 1.33 加入 Click Lock：按一下锁住鼠标键](https://freelamp.com/articles/2026-12-04_libinput-click-lock/) | libinput · Click Lock · 无障碍 · drag-lock · KWin · Wayland · Linux 桌面 · 技术解读 |
 | 2026-12-01 | [Laravel Rust Beta 发布：PHP 版没倒闭，吞吐先快了 18 倍](https://freelamp.com/articles/2026-12-01_laravel-rust-beta/) | Laravel · Laravel Rust · PHP · Axum · Tokio · Inertia · 18 倍吞吐 · 技术解读 |
 | 2026-12-02 | [NGINX HTTP/2 UAF：残留标记让 DNS 内存被释放两次](https://freelamp.com/articles/2026-12-02_nginx-http2-cve-2026-123633-uaf/) | NGINX · HTTP/2 · CVE-2026-123633 · use-after-free · DNS resolver · ASan · Unit 42 · 1.31.9 · 技术解读 |
