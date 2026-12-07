@@ -17,6 +17,7 @@
 
 | 日期 | 标题 | 领域 |
 |------|------|------|
+| 2026-12-07 | [Mac mini 卖断货背后：agent 时代该买迷你台式机，不是 AI 笔记本](https://freelamp.com/articles/2026-12-07_mini-desktop-local-ai/) | Mac mini · OpenClaw · agentic AI · 本地大模型 · RTX Spark · AI 硬件 · 技术解读 |
 | 2026-12-03 | [OpenSSH 默认密钥改用 ECDSA P-384：Ed25519 退位，后量子连夜跟上](https://freelamp.com/articles/2026-12-03_openssh-default-key-ecdsa-p384/) | OpenSSH · ECDSA · P-384 · Ed25519 · 后量子 · ML-DSA · NSA · 技术解读 |
 | 2026-11-27 | [Passkey 的烦恼：能同步不等于能备份，密码管理器还把双因素变单因素](https://freelamp.com/articles/2026-11-27_passkey-blues/) | Passkey · FIDO · 通行密钥 · 账号恢复 · 1Password · 密码管理器 · 双因素认证 · 技术解读 |
 | 2026-12-03 | [OpenZFS 2.4.5 发布：追上 Linux 7.3 LTS，八个多月修复一次打包](https://freelamp.com/articles/2026-12-03_openzfs-2-4-5/) | OpenZFS · ZFS · Linux 7.3 · RAID-Z · DDT · ARC · 存储 · 技术解读 |
