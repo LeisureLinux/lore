@@ -189,7 +189,7 @@ CORE = {
     "starling", "acpi", "flatpak", "tee", "magento", "secure",
     "pingcap", "qbittorrent", "emaki", "freedns", "ghostbsd", "goahead",
     "hakios", "stalwart", "php2shell", "ipfs", "freerdp", "gitbook",
-    "windowsupdate", "microsoft", "apple", "oracle", "meta", "opencl", "freecad", "llm", "ollama", "vllm",
+    "windowsupdate", "microsoft", "apple", "oracle", "meta", "opencl", "freecad", "llm", "ollama", "vllm", "polyproto",
     "mesa", "wayland-security", "pipewire", "wireguard-go", "tpm",
     "tpm2", "ima", "evm", "selinux", "apparmor", "seccomp",
     "crun", "youki", "firecracker", "cloudhypervisor", "nomad",

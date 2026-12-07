@@ -17,6 +17,7 @@
 
 | 日期 | 标题 | 领域 |
 |------|------|------|
+| 2026-12-04 | [polyproto 声明不急换 Ed25519：没证据就别基于传言改协议](https://freelamp.com/articles/2026-12-04_polyproto-ed25519-statement/) | polyproto · Ed25519 · 后量子 · NSA · 证据门槛 · 密码学 · 技术解读 |
 | 2026-12-05 | [LLM 蜜罐 4 周记录 42 万次请求：76% 在摸底，越狱只有 1.8%](https://freelamp.com/articles/2026-12-05_llm-honeypot-network/) | LLM · 蜜罐 · Ollama · AI 安全 · MCP · 模型替换 · 威胁研究 · 技术解读 |
 | 2026-12-03 | [FreeCAD 26.3 发布：改日历版本号，多文档编辑与后台重算落地](https://freelamp.com/articles/2026-12-03_freecad-26-3/) | FreeCAD · 26.3 · CalVer · 多文档编辑 · 后台重算 · CAM · FEM · 技术解读 |
 | 2026-12-01 | [微软披露 AI 辅助攻击：13 分钟攻陷三台服务器，失败即换招](https://freelamp.com/articles/2026-12-01_microsoft-ai-assisted-isp-attack/) | 微软 · AI 辅助攻击 · CyberStrikeAI · ISP 入侵 · 威胁情报 · 安全 · 技术解读 |
