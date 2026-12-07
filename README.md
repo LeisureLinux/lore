@@ -17,6 +17,7 @@
 
 | 日期 | 标题 | 领域 |
 |------|------|------|
+| 2026-12-03 | [vBulletin 2Shell 漏洞：一个 POST 拿下论坛，补丁公告却只字未提](https://freelamp.com/articles/2026-12-03_vbulletin-2shell/) | vBulletin · CVE-2026-137330 · PHP 对象注入 · 未认证 RCE · 漏洞披露 · 技术解读 |
 | 2026-12-07 | [Apache Submarine 漏洞 9.8 分不修：User-Agent 就能绕过认证](https://freelamp.com/articles/2026-12-07_apache-submarine-cve-2026-129817/) | Apache · Submarine · CVE-2026-129817 · 认证绕过 · EOL · Attic · 漏洞 · 技术解读 |
 | 2026-12-04 | [Linux 隐藏的 PSI 文件：图表正常却卡成狗，问题藏在这里](https://freelamp.com/articles/2026-12-04_linux-psi-pressure-files/) | Linux · PSI · /proc/pressure · cgroup v2 · systemd-oomd · 系统排查 · 技术解读 |
 | 2026-12-03 | [Firefox 后量子提速：NSA 公告后，P-384 顶替 X25519 成过渡首选](https://freelamp.com/articles/2026-12-03_firefox-post-quantum/) | Firefox · Mozilla · 后量子 · P-384 · ML-KEM · NSA · 密码学 · 技术解读 |
