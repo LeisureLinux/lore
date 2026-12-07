@@ -17,6 +17,7 @@
 
 | 日期 | 标题 | 领域 |
 |------|------|------|
+| 2026-12-07 | [QEMU 允许 AI 贡献：AI 不许写封面信，崩溃也不再自动算漏洞](https://freelamp.com/articles/2026-12-07_qemu-ai-policy/) | QEMU · AI 贡献政策 · AGENTS.md · 安全披露 · CVE · 开源治理 · 技术解读 |
 | 2026-11-17 | [Google 开源 ABFS：内容寻址文件系统让大型 Git 仓库检出快 600 倍](https://freelamp.com/articles/2026-11-17_google-abfs/) | Google · ABFS · CASFS · Ninja-go · 内容寻址 · Android · AI agent · 技术解读 |
 | 2026-12-03 | [Collabora Office 26.04.6.3：签名 SBOM 与本地翻译](https://freelamp.com/articles/2026-12-03_collabora-office-26-04-6/) | Collabora Office · SBOM · LibreTranslate · 自托管 · Slide Sync · 开源办公 · 技术解读 |
 | 2026-12-07 | [Mac mini 卖断货背后：agent 时代该买迷你台式机，不是 AI 笔记本](https://freelamp.com/articles/2026-12-07_mini-desktop-local-ai/) | Mac mini · OpenClaw · agentic AI · 本地大模型 · RTX Spark · AI 硬件 · 技术解读 |
