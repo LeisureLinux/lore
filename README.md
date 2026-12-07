@@ -17,6 +17,7 @@
 
 | 日期 | 标题 | 领域 |
 |------|------|------|
+| 2026-12-04 | [Ubuntu 统一桌面与服务器文档：一套 OS 文档，用标签页切换 GUI 与命令行](https://freelamp.com/articles/2026-12-04_ubuntu-unified-os-docs/) | Ubuntu · Canonical · OS docs · Diátaxis · GUI · 命令行 · 文档 · 技术解读 |
 | 2026-12-07 | [QEMU 允许 AI 贡献：AI 不许写封面信，崩溃也不再自动算漏洞](https://freelamp.com/articles/2026-12-07_qemu-ai-policy/) | QEMU · AI 贡献政策 · AGENTS.md · 安全披露 · CVE · 开源治理 · 技术解读 |
 | 2026-11-17 | [Google 开源 ABFS：内容寻址文件系统让大型 Git 仓库检出快 600 倍](https://freelamp.com/articles/2026-11-17_google-abfs/) | Google · ABFS · CASFS · Ninja-go · 内容寻址 · Android · AI agent · 技术解读 |
 | 2026-12-03 | [Collabora Office 26.04.6.3：签名 SBOM 与本地翻译](https://freelamp.com/articles/2026-12-03_collabora-office-26-04-6/) | Collabora Office · SBOM · LibreTranslate · 自托管 · Slide Sync · 开源办公 · 技术解读 |
