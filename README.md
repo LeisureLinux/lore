@@ -17,6 +17,7 @@
 
 | 日期 | 标题 | 领域 |
 |------|------|------|
+| 2026-12-04 | [Linux 隐藏的 PSI 文件：图表正常却卡成狗，问题藏在这里](https://freelamp.com/articles/2026-12-04_linux-psi-pressure-files/) | Linux · PSI · /proc/pressure · cgroup v2 · systemd-oomd · 系统排查 · 技术解读 |
 | 2026-12-03 | [Firefox 后量子提速：NSA 公告后，P-384 顶替 X25519 成过渡首选](https://freelamp.com/articles/2026-12-03_firefox-post-quantum/) | Firefox · Mozilla · 后量子 · P-384 · ML-KEM · NSA · 密码学 · 技术解读 |
 | 2026-12-04 | [Linux Netfilter 漏洞：一个 8 位变量藏着 21 年，防火墙形同虚设](https://freelamp.com/articles/2026-12-04_linux-netfilter-ipv6-cve-2026-139281/) | Linux · Netfilter · Conntrack · CVE-2026-139281 · IPv6 · 防火墙绕过 · 内核安全 · 技术解读 |
 | 2026-12-07 | [渣打银行：数字银行跨亚非宕机，未遂攻击与 8000 人裁员的反差](https://freelamp.com/articles/2026-12-07_standard-chartered-outage/) | 渣打银行 · 数字银行宕机 · 未遂攻击 · MAS · AI 网络风险 · 金融安全 · 专题报道 |
