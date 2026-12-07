@@ -17,6 +17,7 @@
 
 | 日期 | 标题 | 领域 |
 |------|------|------|
+| 2026-12-03 | [FreeCAD 26.3 发布：改日历版本号，多文档编辑与后台重算落地](https://freelamp.com/articles/2026-12-03_freecad-26-3/) | FreeCAD · 26.3 · CalVer · 多文档编辑 · 后台重算 · CAM · FEM · 技术解读 |
 | 2026-12-01 | [微软披露 AI 辅助攻击：13 分钟攻陷三台服务器，失败即换招](https://freelamp.com/articles/2026-12-01_microsoft-ai-assisted-isp-attack/) | 微软 · AI 辅助攻击 · CyberStrikeAI · ISP 入侵 · 威胁情报 · 安全 · 技术解读 |
 | 2026-12-03 | [vBulletin 2Shell 漏洞：一个 POST 拿下论坛，补丁公告却只字未提](https://freelamp.com/articles/2026-12-03_vbulletin-2shell/) | vBulletin · CVE-2026-137330 · PHP 对象注入 · 未认证 RCE · 漏洞披露 · 技术解读 |
 | 2026-12-07 | [Apache Submarine 漏洞 9.8 分不修：User-Agent 就能绕过认证](https://freelamp.com/articles/2026-12-07_apache-submarine-cve-2026-129817/) | Apache · Submarine · CVE-2026-129817 · 认证绕过 · EOL · Attic · 漏洞 · 技术解读 |

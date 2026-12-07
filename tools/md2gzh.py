@@ -599,6 +599,15 @@ def _section_en_title(zh_title):
 def build_spec(md, quote, quote_by, facts, related, closer,
                lead=None, nav=None, facts_num=None, laoxu_note=None):
     """从 Markdown 组装出 ``_gzh_graphite.build()`` 需要的 cfg。"""
+    # related 必须是纯字符串数组。若调用方误写成 [["标题", "内容"], ...]
+    # 之类嵌套结构，主题渲染会报 TypeError: can only concatenate str (not "list")。
+    # 这里统一规范化：list/tuple 用中文冒号 join，其余转字符串。
+    related = [
+        "：".join(str(x) for x in item)
+        if isinstance(item, (list, tuple))
+        else str(item)
+        for item in (related or [])
+    ]
     fm, body = split_front_matter(md)
     meta = read_meta(fm)
 
