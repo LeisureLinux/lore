@@ -17,6 +17,7 @@
 
 | 日期 | 标题 | 领域 |
 |------|------|------|
+| 2026-12-07 | [Apache Submarine 漏洞 9.8 分不修：User-Agent 就能绕过认证](https://freelamp.com/articles/2026-12-07_apache-submarine-cve-2026-129817/) | Apache · Submarine · CVE-2026-129817 · 认证绕过 · EOL · Attic · 漏洞 · 技术解读 |
 | 2026-12-04 | [Linux 隐藏的 PSI 文件：图表正常却卡成狗，问题藏在这里](https://freelamp.com/articles/2026-12-04_linux-psi-pressure-files/) | Linux · PSI · /proc/pressure · cgroup v2 · systemd-oomd · 系统排查 · 技术解读 |
 | 2026-12-03 | [Firefox 后量子提速：NSA 公告后，P-384 顶替 X25519 成过渡首选](https://freelamp.com/articles/2026-12-03_firefox-post-quantum/) | Firefox · Mozilla · 后量子 · P-384 · ML-KEM · NSA · 密码学 · 技术解读 |
 | 2026-12-04 | [Linux Netfilter 漏洞：一个 8 位变量藏着 21 年，防火墙形同虚设](https://freelamp.com/articles/2026-12-04_linux-netfilter-ipv6-cve-2026-139281/) | Linux · Netfilter · Conntrack · CVE-2026-139281 · IPv6 · 防火墙绕过 · 内核安全 · 技术解读 |
