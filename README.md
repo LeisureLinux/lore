@@ -17,6 +17,7 @@
 
 | 日期 | 标题 | 领域 |
 |------|------|------|
+| 2026-03-01 | [PPPoE 密码抓包实录：自己架个 PPPoE 服务器，掏出 ISP 路由器的凭证](https://freelamp.com/articles/2026-03-01_pppoe-credential-extraction/) | PPPoE · ISP 路由器 · 宽带账号密码 · PAP · CHAP · wireshark · pfSense · 家用网络 · 技术解读 |
 | 2026-12-07 | [Chrome 停止信任 P-256 CA 证书：2027 年 3 月，数百站点要换证](https://freelamp.com/articles/2026-12-07_chrome-p256-ca-distrust/) | Chrome · Edge · Firefox · P-256 · Web PKI · CA 证书 · Merkle Tree Certificates · 后量子 · 技术解读 |
 | 2026-12-06 | [Microsoft Exchange OWA 新 0-day：同一招缓解措施七个月后要再上](https://freelamp.com/articles/2026-12-06_exchange-owa-zero-day-cve-2026-145693/) | Microsoft Exchange · OWA · CVE-2026-145693 · XSS · CSP · 缓解措施 · 漏洞 · 技术解读 |
 | 2026-12-05 | [OpenSSL 熵值 bug 二十年：96 个顶级域名 DKIM 密钥仍可伪造](https://freelamp.com/articles/2026-12-05_dkim-debian-openssl-entropy/) | OpenSSL · CVE-2008-0166 · Debian · DKIM · 密钥轮换 · badkeys · 邮件安全 · 技术解读 |
