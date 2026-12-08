@@ -17,6 +17,7 @@
 
 | 日期 | 标题 | 领域 |
 |------|------|------|
+| 2026-12-07 | [Chrome 停止信任 P-256 CA 证书：2027 年 3 月，数百站点要换证](https://freelamp.com/articles/2026-12-07_chrome-p256-ca-distrust/) | Chrome · Edge · Firefox · P-256 · Web PKI · CA 证书 · Merkle Tree Certificates · 后量子 · 技术解读 |
 | 2026-12-06 | [Microsoft Exchange OWA 新 0-day：同一招缓解措施七个月后要再上](https://freelamp.com/articles/2026-12-06_exchange-owa-zero-day-cve-2026-145693/) | Microsoft Exchange · OWA · CVE-2026-145693 · XSS · CSP · 缓解措施 · 漏洞 · 技术解读 |
 | 2026-12-05 | [OpenSSL 熵值 bug 二十年：96 个顶级域名 DKIM 密钥仍可伪造](https://freelamp.com/articles/2026-12-05_dkim-debian-openssl-entropy/) | OpenSSL · CVE-2008-0166 · Debian · DKIM · 密钥轮换 · badkeys · 邮件安全 · 技术解读 |
 | 2026-12-07 | [RSS 生态 2026 现状：168 个工具、15 类，最老的社交网络还活着](https://freelamp.com/articles/2026-12-07_rss-universe-directory/) | RSS · Atom · JSON Feed · OPML · Miniflux · Mastodon · 联邦宇宙 · 信息流 · 技术解读 |
