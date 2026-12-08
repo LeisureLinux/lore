@@ -17,6 +17,7 @@
 
 | 日期 | 标题 | 领域 |
 |------|------|------|
+| 2026-12-07 | [Linus 一行代码修好多年 WiFi 故障：一个 2022 年的标志位没人打开](https://freelamp.com/articles/2026-12-07_linus-ath10k-one-line-fix/) | Linus Torvalds · ath10k · QCA6174 · WiFi · 固件重启 · Linux 7.4 · 内核驱动 · 技术解读 |
 | 2026-12-07 | [Linux 7.5 把 BIG TCP 带进 IP 隧道：吞吐提升 20% 到 39%](https://freelamp.com/articles/2026-12-07_linux-7-5-big-tcp-ip-tunnels/) | Linux 7.5 · BIG TCP · IP 隧道 · GRE · ip6tnl · TSO/GRO · 网络性能 · 技术解读 |
 | 2026-12-07 | [Linux 内核一天修 54 个高危漏洞：全部由 AI 审查发现，人来修](https://freelamp.com/articles/2026-12-07_linux-sashiko-critical-patches/) | Linux 内核 · Sashiko · AI 漏洞发现 · Lee Jones · NAND · EDAC · 蓝牙 · 内核安全 · 技术解读 |
 | 2026-12-02 | [FreeBSD 12 月安全更新：一个 setrlimit 判断写错，七个本地提权齐刷刷](https://freelamp.com/articles/2026-12-02_freebsd-dec-2026-security-update/) | FreeBSD · CVE-2026-127760 · setrlimit · 释放后使用 · 本地提权 · ZDI · MIT Kerberos · 内核安全 · 技术解读 |
