@@ -17,6 +17,7 @@
 
 | 日期 | 标题 | 领域 |
 |------|------|------|
+| 2026-12-06 | [Microsoft Exchange OWA 新 0-day：同一招缓解措施七个月后要再上](https://freelamp.com/articles/2026-12-06_exchange-owa-zero-day-cve-2026-145693/) | Microsoft Exchange · OWA · CVE-2026-145693 · XSS · CSP · 缓解措施 · 漏洞 · 技术解读 |
 | 2026-12-05 | [OpenSSL 熵值 bug 二十年：96 个顶级域名 DKIM 密钥仍可伪造](https://freelamp.com/articles/2026-12-05_dkim-debian-openssl-entropy/) | OpenSSL · CVE-2008-0166 · Debian · DKIM · 密钥轮换 · badkeys · 邮件安全 · 技术解读 |
 | 2026-12-07 | [RSS 生态 2026 现状：168 个工具、15 类，最老的社交网络还活着](https://freelamp.com/articles/2026-12-07_rss-universe-directory/) | RSS · Atom · JSON Feed · OPML · Miniflux · Mastodon · 联邦宇宙 · 信息流 · 技术解读 |
 | 2026-12-04 | [polyproto 声明不急换 Ed25519：没证据就别基于传言改协议](https://freelamp.com/articles/2026-12-04_polyproto-ed25519-statement/) | polyproto · Ed25519 · 后量子 · NSA · 证据门槛 · 密码学 · 技术解读 |
