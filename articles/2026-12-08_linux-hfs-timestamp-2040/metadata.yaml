@@ -1,0 +1,9 @@
+---
+title: "Linux 7.5 修好 HFS/HFS+ 的 2040 年时间炸弹：苹果自己都不管了"
+date: 2026-12-08
+slug: linux-hfs-timestamp-2040
+category: 技术/解读
+author: FreeLAMP.com
+original_source: "一手核对：Viacheslav Dubeyko 的 [PATCH v4 0/3] hfsplus: fix timestamp wrapping and support timestamps after 2040 补丁系列原文（2026-11-19/20，含根因、方案、向后兼容与完整测试矩阵）、[PATCH v4 2/3] store timestamps after February 2040 in xattrs 与 [PATCH v4 1/3] 完整 diff；Phoronix 报道（Michael Larabel，2026-12-08）、fosswire 与 syzbot patch 存档交叉核对。"
+description: "解读即将随 Linux 7.5 合入的 HFS/HFS+ 时间戳修复：这两个苹果老文件系统的 Linux 驱动有一个从 2025 年初就已知的时间戳回绕问题（xfstests generic/258 失败），HFS+ 把 32 位磁盘字段当作自 1904-01-01 起的秒数，只能表示到 2040-02-06；现有驱动把任何低于 HFSPLUS_UTC_OFFSET（1970-01-01）的磁盘时间戳误判为 2040-2106 之间，并用时间戳低 32 位加偏移计算磁盘值，导致 1970 年前的时间完全错。三组补丁：①修正 __hfsp_mt2ut()/__hfsp_ut2mt() 的解析逻辑，把磁盘时间戳当无符号 1904 基准秒，定义 HFS_UTC_OFFSET/HFS_MIN_TIMESTAMP_SECS/HFS_MAX_TIMESTAMP_SECS 于 include/linux/hfs_common.h，由 hfsplus_fill_super() 设置 sb->s_time_min/s_time_max/s_time_gran——修好 generic/258 但把范围限制到 2040-02-06；②把 2040 年后的时间存进内部扩展属性——磁盘字段写最大值 0xFFFFFFFF（HFSPLUS_EXT_TIMESTAMP_MARK），真实值以大端 64 位自 1970-01-01 秒数存进 xattr（linux_hfs.create_date_u64 / content_mod_date_u64 / attribute_mod_date_u64 / access_date_u64），sb->s_time_max 设到 TIME64_MAX；读路径见标记即取 xattr、xattr 不存在（如 Mac OS X 创建的记录或无 Attributes File）则用 HFS_MAX_TIMESTAMP_SECS，写路径在 catalog 树锁下操作、时间戳没变不重写 xattr、重新可表示时清除陈旧 xattr、xattr 操作失败不致命只 clamp；过时内部 xattrs 对 listxattr() 隐藏且不能经 osx.* 命名空间改；经典 HFS 用备用 catalog 字段做类似处理；③新增 hfsplus_time KUnit 测试套件。测试：KASAN+lockdep 内核上 1950、2040-02-06 及后一秒、2050、2106、2200 的文件/目录/硬链接 mtime/atime/创建日期跨挂载保持、fsck.hfsplus 报 OK、两个 KUnit 套件与 xfstests generic/001/002/013/020/075/112/236/258 通过。背景：去年 Linux 开发者一度考虑删掉 HFS/HFS+ 支持，维护者出手接管并持续改进；苹果已在 macOS 10.15 放弃 HFS、macOS 27 弃用 HFS+，上游实现不处理 2040 翻转——而 Linux 内核要为 2040 年后的 HFS 分区做好准备，补丁在 hfs.git for-next 分支排队等 7.5。判断：这是内核维护的长期主义——为一个连原厂都放弃的 20 多年前文件系统修到 2200 年。"
+published: true
