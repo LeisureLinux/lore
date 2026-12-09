@@ -17,6 +17,7 @@
 
 | 日期 | 标题 | 领域 |
 |------|------|------|
+| 2026-12-08 | [澳大利亚邮政：500 万客户数据泄露，通报延迟惹争议](https://freelamp.com/articles/2026-12-08_australia-post-data-breach/) | 澳大利亚邮政 · 数据泄露 · OAIC · 定向钓鱼 · 通报义务 · IDCARE · 隐私合规 · 技术解读 |
 | 2026-12-07 | [HashiCorp CI 遭入侵：发布签名密钥泄露，用户被要求暂停自动升级](https://freelamp.com/articles/2026-12-07_hashicorp-ci-compromise/) | HashiCorp · CI · 供应链攻击 · 签名密钥 · Terraform · Vault · 凭证窃取 · 技术解读 |
 | 2026-12-07 | [TeamViewer 满分漏洞链：无人认证即可远程执行代码，RMM 工具成金矿](https://freelamp.com/articles/2026-12-07_teamviewer-cve-2026-125690/) | TeamViewer · CVE-2026-125690 · CVSS 10.0 · RMM · 远程访问 · 勒索软件 · 漏洞 · 技术解读 |
 | 2026-12-07 | [Linus 一行代码修好多年 WiFi 故障：一个 2022 年的标志位没人打开](https://freelamp.com/articles/2026-12-07_linus-ath10k-one-line-fix/) | Linus Torvalds · ath10k · QCA6174 · WiFi · 固件重启 · Linux 7.4 · 内核驱动 · 技术解读 |
