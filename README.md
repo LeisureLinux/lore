@@ -17,6 +17,12 @@
 
 | 日期 | 标题 | 领域 |
 |------|------|------|
+| 2026-12-04 | [ctlogs.dev 收录 1296 亿条 CT 日志：查证书也能查到十年历史](https://freelamp.com/articles/2026-12-04_ctlogs-dev-ct-search/) | ctlogs.dev · 证书透明度 · CT 日志 · 子域名发现 · CAA · JSON API · 安全 · 技术解读 |
+| 2026-12-04 | [Kubernetes 之后：为什么说软件的未来是开源](https://freelamp.com/articles/2026-12-04_future-of-software-open-source/) | 开源 · Kubernetes · Gateway API · AI 编程 · 软件经济 · CAC · 技术解读 |
+| 2026-12-04 | [misa77 只拼解压速度：同压缩比下比 LZ4/zstd 快约两倍](https://freelamp.com/articles/2026-12-04_misa77-compression/) | misa77 · 压缩算法 · LZ4 · zstd · 解压吞吐 · 基准测试 · 技术解读 |
+| 2026-12-01 | [eBPF 思路进 AI Agent：ext 用 Z3 验证自写策略](https://freelamp.com/articles/2026-12-01_agent-harness-ebpf-ext/) | eBPF · AI Agent · agent harness · Z3 · 形式化验证 · SMT · UT Austin · 技术解读 |
+| 2026-11-29 | [欧盟 NIS2 卡住 1 欧元邮箱：25 国注册才能卖的荒诞](https://freelamp.com/articles/2026-11-29_eu-nis2-eur1-email/) | 欧盟 · NIS2 · 电子邮箱 · 数字主权 · 合规 · Stalwart · 单一市场 · 技术解读 |
+| 2026-12-04 | [ctlogs.dev 收录 1296 亿条 CT 日志：查证书也能查到十年历史](https://freelamp.com/articles/2026-12-04_ctlogs-dev-ct-search/) | ctlogs.dev · 证书透明度 · CT 日志 · 子域名发现 · CAA · JSON API · 安全 · 技术解读 |
 | 2026-12-04 | [Thunderbird 改名背后：2000 万用户的邮件应用要走出桌面](https://freelamp.com/articles/2026-12-04_thunderbird-technologies-rename/) | Thunderbird · MZLA · Thundermail · 开源邮件 · 组织治理 · MPL 2.0 · 技术解读 |
 | 2026-12-10 | [Linux 7.5 给 TPM 铺路后量子：缓冲区提到 8KB 装下 ML-DSA](https://freelamp.com/articles/2026-12-10_linux-7-5-tpm-pqc/) | Linux 7.5 · TPM · CRB · 后量子密码 · ML-DSA · TCG v185 · 内核安全 · 技术解读 |
 | 2026-12-09 | [Olo Desktop：BeOS 风格 Linux 桌面，AI 能读每个窗口](https://freelamp.com/articles/2026-12-09_olo-desktop-beos-rust/) | Olo Desktop · BeOS · Linux 桌面 · Rust · Wayland · AI Agent · Agent Screens · 技术解读 |

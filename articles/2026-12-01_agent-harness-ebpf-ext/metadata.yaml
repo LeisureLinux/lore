@@ -1,0 +1,9 @@
+---
+title: "eBPF 思路进 AI Agent：ext 用 Z3 验证自写策略"
+date: 2026-12-01
+slug: agent-harness-ebpf-ext
+category: 技术/解读
+author: FreeLAMP.com
+description: "解读 UT Austin 的 InfraAI & LDOS 博客 2026-12-01 文章《Agent Harnesses Need Their eBPF》（作者 Ron Yifeng Wang、Aditya Akella）：介绍 ext——一个受 eBPF 启发的安全、可扩展、自改进 agent harness，agent 为自己的执行写策略，验证器在加载前证明每条策略满足指定规则。问题背景：主流 coding agent（Claude Code/Codex）的 harness 用固定执行启发式（预设 compaction 阈值、通用摘要提示、固定 reasoning effort），而 agent 有任务特定的上下文与智能，能在运行时做更好的执行决策；但随着 agent 接长周期任务，如何在给控制权的同时保证遵守安全与操作者规则？作者指出把 OS exokernel 模型（Exo）直接搬来不成立：exokernel 里坏策略只害应用自己，agent harness 里坏策略害的是人类操作者——烧预算、违反项目约束、让任务失败。两条已有路径都测出问题：①把 compact()/set_effort() 等 harness 工具 + 实时 context meter 给 agent，触发「context anxiety」，长任务成功率从 92% 掉到 52%；②让 agent 改自己的 harness 代码， crash rollback 漏掉全部静默违规、benchmark gate 按成功率接受多数违规、regression test 覆盖依赖测试作者预判、LLM review 在散文规则下过度拒绝；实测一个 Haiku 写的控制器用自己估算覆盖 token 计数，导致 400 个模拟会话里 5 个未检测上下文溢出（一个会话 28.4K vs 实际 33.6K 对 32K 预算），而 crash rollback/回归测试/Sonnet reviewer 全部放行。ext 的方案：机制归 harness、策略归 agent，agent 通过受限语言里的 typed hooks 写策略，加载前用 SMT 验证器 Z3 证明对所有合法 hook 输入都满足内置与操作者规则；无需改 Claude Code 源码即可配合。早期评估：550+ 次运行零规则违规；120 万 token 的日志 QA 任务里 6/6 次把支出守在 $0.30、5/6 答完所有问题（Exo 被告知预算仍 2/6 超支、其 7 个支出守卫全部未过正确性测试）；200K 窗口审计里 vanilla Sonnet 4.6 两次都中止（0/204），ext 得 199/204 与 204/204；100K 预算下长构建测试通过率 +12 个百分点、成本 0.85×；研究 QA 全成功从 33% 提到 53%（同成本）；DeepSWE/SWE-bench Pro/Terminal-Bench 2.1 的 9 个编码任务里 Opus 从 14/27 到 22/27（同成本）、Sonnet 15/27 到 18/27（1.19×）、Haiku 同解数成本 0.40×；把验证器接受决策作 RL 奖励训练 Qwen3.5-9B，有效策略生成从 12.5% 提到 97.8%，用执行结果训练使留出集研究 QA 从 80.9% 到 86.4%。ext 仍在开发、代码将发布、可加入 waitlist。判断：把 eBPF 的「窄接口 + 形式化验证」迁移到 agent 治理，是给「agent 自我演化」找到一个可证明安全的边界——思路比实现更值得关注。"
+published: true
+---
