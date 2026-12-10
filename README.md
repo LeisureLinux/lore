@@ -17,6 +17,7 @@
 
 | 日期 | 标题 | 领域 |
 |------|------|------|
+| 2026-12-10 | [Linux 7.5 给 TPM 铺路后量子：缓冲区提到 8KB 装下 ML-DSA](https://freelamp.com/articles/2026-12-10_linux-7-5-tpm-pqc/) | Linux 7.5 · TPM · CRB · 后量子密码 · ML-DSA · TCG v185 · 内核安全 · 技术解读 |
 | 2026-12-09 | [Olo Desktop：BeOS 风格 Linux 桌面，AI 能读每个窗口](https://freelamp.com/articles/2026-12-09_olo-desktop-beos-rust/) | Olo Desktop · BeOS · Linux 桌面 · Rust · Wayland · AI Agent · Agent Screens · 技术解读 |
 | 2026-12-09 | [Anthropic 挖出 ECC 数学弱点：AI 让破解不必等量子计算机](https://freelamp.com/articles/2026-12-09_anthropic-openai-ecc-weakness/) | Anthropic · OpenAI · ECC · 椭圆曲线 · 后量子密码 · NSA · P-256 · AI 密码分析 · 技术解读 |
 | 2026-12-09 | [NGINX 一次修六个漏洞：PHP-FPM、TLS 1.3、HTTP/3 全在列](https://freelamp.com/articles/2026-12-09_nginx-six-cves-2026-12/) | NGINX · CVE-2026-137663 · TLS 1.3 · HTTP/3 · OCSP · PHP-FMP · MP4 · 技术解读 |
