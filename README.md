@@ -17,6 +17,7 @@
 
 | 日期 | 标题 | 领域 |
 |------|------|------|
+| 2026-12-09 | [Cisco 邮件网关零日已在野利用：一封邮件拿到 root](https://freelamp.com/articles/2026-12-09_cisco-secure-email-cve-2026-131530/) | Cisco · CVE-2026-131530 · Secure Email Gateway · AsyncOS · eval injection · CISA KEV · 技术解读 |
 | 2026-12-04 | [ctlogs.dev 收录 1296 亿条 CT 日志：查证书也能查到十年历史](https://freelamp.com/articles/2026-12-04_ctlogs-dev-ct-search/) | ctlogs.dev · 证书透明度 · CT 日志 · 子域名发现 · CAA · JSON API · 安全 · 技术解读 |
 | 2026-12-04 | [Kubernetes 之后：为什么说软件的未来是开源](https://freelamp.com/articles/2026-12-04_future-of-software-open-source/) | 开源 · Kubernetes · Gateway API · AI 编程 · 软件经济 · CAC · 技术解读 |
 | 2026-12-04 | [misa77 只拼解压速度：同压缩比下比 LZ4/zstd 快约两倍](https://freelamp.com/articles/2026-12-04_misa77-compression/) | misa77 · 压缩算法 · LZ4 · zstd · 解压吞吐 · 基准测试 · 技术解读 |
