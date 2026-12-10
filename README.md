@@ -17,6 +17,7 @@
 
 | 日期 | 标题 | 领域 |
 |------|------|------|
+| 2026-12-09 | [ElyOffice：留下 LibreOffice 引擎，换掉整套界面](https://freelamp.com/articles/2026-12-09_elyoffice-libreofficekit-gpui/) | ElyOffice · LibreOfficeKit · Rust · GPUI · 开源办公 · 文件兼容 · 技术解读 |
 | 2026-12-09 | [glibc 环境变量漏清 26 年：OUTPUT_CHARSET 引发本地提权](https://freelamp.com/articles/2026-12-09_glibc-output-charset-cve-2026-136270/) | glibc · CVE-2026-136270 · OUTPUT_CHARSET · AT_SECURE · setuid · gettext · 格式串 · 本地提权 · 技术解读 |
 | 2026-12-08 | [Linux 7.5 修好 HFS/HFS+ 的 2040 年时间炸弹：苹果自己都不管了](https://freelamp.com/articles/2026-12-08_linux-hfs-timestamp-2040/) | Linux 7.5 · HFS · HFS+ · 时间戳 · 2040 · xattr · 文件系统 · 技术解读 |
 | 2026-12-08 | [Red Hat AI 3.6 引入多集群模型服务：把分布式 GPU 变成统一 MaaS](https://freelamp.com/articles/2026-12-08_red-hat-ai-3-6-maas/) | Red Hat AI · MaaS · OpenShift · AI 网关 · 多租户 · 数据驻留 · llm-d · 企业 AI · 技术解读 |
