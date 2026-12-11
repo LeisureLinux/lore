@@ -17,6 +17,7 @@
 
 | 日期 | 标题 | 领域 |
 |------|------|------|
+| 2026-12-10 | [Noctalia 要在 2027 年做完整 Wayland 桌面：四件套深度整合](https://freelamp.com/articles/2026-12-10_noctalia-full-desktop-2027/) | Noctalia · Wayland · Umbriel · Luciole · 桌面环境 · wlroots · C++23 · 技术解读 |
 | 2026-12-09 | [x86-64 微架构等级对不上真实硬件：Lemire 提议 v2+/v3+/v4+](https://freelamp.com/articles/2026-12-09_x86-64-levels-hardware-mismatch/) | x86-64 · 微架构等级 · AVX-512 · PCLMUL · Haswell · Skylake-X · simdjson · 技术解读 |
 | 2026-12-10 | [Grafana O11y-1 与 Gavel-1：让 AI 懂可观测，再审判 Agent](https://freelamp.com/articles/2026-12-10_grafana-o11y1-gavel1-models/) | Grafana · O11y-1 · Gavel-1 · 开放权重 · 可观测 · AI Agent · MCP · 技术解读 |
 | 2026-11-12 | [Spafford：漏洞爆发不是 AI 危机，是四十年故意欠下的债](https://freelamp.com/articles/2026-11-12_spafford-dont-blame-the-auditor/) | Spafford · 技术债 · 漏洞洪流 · AI 挖洞 · 内存安全 · IEEE · 技术解读 |
