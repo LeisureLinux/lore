@@ -17,6 +17,8 @@
 
 | 日期 | 标题 | 领域 |
 |------|------|------|
+| 2026-12-10 | [Grafana O11y-1 与 Gavel-1：让 AI 懂可观测，再审判 Agent](https://freelamp.com/articles/2026-12-10_grafana-o11y1-gavel1-models/) | Grafana · O11y-1 · Gavel-1 · 开放权重 · 可观测 · AI Agent · MCP · 技术解读 |
+| 2026-11-12 | [Spafford：漏洞爆发不是 AI 危机，是四十年故意欠下的债](https://freelamp.com/articles/2026-11-12_spafford-dont-blame-the-auditor/) | Spafford · 技术债 · 漏洞洪流 · AI 挖洞 · 内存安全 · IEEE · 技术解读 |
 | 2026-10-01 | [runit 三阶段 init 与进程监管：和 systemd、OpenRC 比什么](https://freelamp.com/articles/2026-10-01_runit-vs-systemd-openrc/) | runit · systemd · OpenRC · init 系统 · 进程监管 · PID 1 · C23 · 技术解读 |
 | 2026-12-09 | [Cisco 邮件网关零日已在野利用：一封邮件拿到 root](https://freelamp.com/articles/2026-12-09_cisco-secure-email-cve-2026-131530/) | Cisco · CVE-2026-131530 · Secure Email Gateway · AsyncOS · eval injection · CISA KEV · 技术解读 |
 | 2026-12-04 | [ctlogs.dev 收录 1296 亿条 CT 日志：查证书也能查到十年历史](https://freelamp.com/articles/2026-12-04_ctlogs-dev-ct-search/) | ctlogs.dev · 证书透明度 · CT 日志 · 子域名发现 · CAA · JSON API · 安全 · 技术解读 |
