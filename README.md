@@ -17,6 +17,7 @@
 
 | 日期 | 标题 | 领域 |
 |------|------|------|
+| 2026-12-11 | [WSM 让 Mac 应用跑在 Windows 上：像 WSL 但装的是 macOS 系统](https://freelamp.com/articles/2026-12-11_wsm-macos-apps-on-windows/) | WSM · macOS · Windows · WSL · Xcode · 虚拟化 · Apple 许可 · 技术解读 |
 | 2026-12-10 | [Noctalia 要在 2027 年做完整 Wayland 桌面：四件套深度整合](https://freelamp.com/articles/2026-12-10_noctalia-full-desktop-2027/) | Noctalia · Wayland · Umbriel · Luciole · 桌面环境 · wlroots · C++23 · 技术解读 |
 | 2026-12-09 | [x86-64 微架构等级对不上真实硬件：Lemire 提议 v2+/v3+/v4+](https://freelamp.com/articles/2026-12-09_x86-64-levels-hardware-mismatch/) | x86-64 · 微架构等级 · AVX-512 · PCLMUL · Haswell · Skylake-X · simdjson · 技术解读 |
 | 2026-12-10 | [Grafana O11y-1 与 Gavel-1：让 AI 懂可观测，再审判 Agent](https://freelamp.com/articles/2026-12-10_grafana-o11y1-gavel1-models/) | Grafana · O11y-1 · Gavel-1 · 开放权重 · 可观测 · AI Agent · MCP · 技术解读 |
