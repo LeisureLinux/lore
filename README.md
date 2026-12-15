@@ -17,7 +17,8 @@
 
 | 日期 | 标题 | 领域 |
 |------|------|------|
-| 2026-12-14 | [Oracle VirtualBox 走向终点：整个开发团队被裁，创始人已离职](https://freelamp.com/articles/2026-12-14_oracle-virtualbox-apparent-end/) | Oracle · VirtualBox · KVM · 虚拟化 · 开源治理 · 技术解读 |
+| 2026-12-15 | [Debian 14 Forky 冻结时间表：3 月工具链、4 月软冻、5 月硬冻](https://freelamp.com/articles/2026-12-15_debian-14-forky-freeze-dates/) | Debian · Forky · 冻结时间表 · autopkgtest · 发布工程 · 技术解读 |
+| 2026-12-15 | [Slax 2026.13：U 盘系统能加密保存内容，还加了访客账户与 37 种语言](https://freelamp.com/articles/2026-12-15_slax-2026-13-encrypted-saves/) | Slax · U 盘系统 · 加密 · Debian 13 · 轻量发行版 · 技术解读 |
 | 2026-12-14 | [Linux 笔记本的 7 个开机必改项：Jack Wallen 的调优清单](https://freelamp.com/articles/2026-12-14_linux-laptop-seven-tweaks/) | Linux · 笔记本 · GNOME · KDE Plasma · 电源管理 · 调优 · 技术解读 |
 | 2026-12-11 | [systemd 263-rc3：本地机器名收紧为单标签，堵住 DNS 影子劫持](https://freelamp.com/articles/2026-12-11_systemd-263-rc3/) | systemd · systemd-machined · nss-mymachines · DNS · 安全 · 技术解读 |
 | 2026-12-11 | [Linux 内核 7.5 合并窗口开启：AI agent 技能正式提交进内核树](https://freelamp.com/articles/2026-12-11_linux-7-5-merge-window-agent-skills/) | Linux 内核 · 7.5 · AI agent skills · Sasha Levin · Linus Torvalds · 合并窗口 |
