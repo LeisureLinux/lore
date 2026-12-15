@@ -48,6 +48,7 @@ CORE = {
     # 工具链 / 数据库 / 中间件
     "git", "gcc", "llvm", "clang", "cmake", "make", "bazel", "ninja",
     "docker", "podman", "kubernetes", "k8s", "containerd", "runc",
+    "wsl", "wslc",
     "podman-compose", "helm", "terraform", "ansible", "puppet", "chef",
     "nix", "nixpkgs", "guix", "redis", "postgres", "postgresql", "mysql",
     "mariadb", "sqlite", "mongodb", "elasticsearch", "kafka", "rabbitmq",
