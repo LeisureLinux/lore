@@ -17,6 +17,12 @@
 
 | 日期 | 标题 | 领域 |
 |------|------|------|
+| 2026-12-14 | [Oracle VirtualBox 走向终点：整个开发团队被裁，创始人已离职](https://freelamp.com/articles/2026-12-14_oracle-virtualbox-apparent-end/) | Oracle · VirtualBox · KVM · 虚拟化 · 开源治理 · 技术解读 |
+| 2026-12-14 | [Linux 笔记本的 7 个开机必改项：Jack Wallen 的调优清单](https://freelamp.com/articles/2026-12-14_linux-laptop-seven-tweaks/) | Linux · 笔记本 · GNOME · KDE Plasma · 电源管理 · 调优 · 技术解读 |
+| 2026-12-11 | [systemd 263-rc3：本地机器名收紧为单标签，堵住 DNS 影子劫持](https://freelamp.com/articles/2026-12-11_systemd-263-rc3/) | systemd · systemd-machined · nss-mymachines · DNS · 安全 · 技术解读 |
+| 2026-12-11 | [Linux 内核 7.5 合并窗口开启：AI agent 技能正式提交进内核树](https://freelamp.com/articles/2026-12-11_linux-7-5-merge-window-agent-skills/) | Linux 内核 · 7.5 · AI agent skills · Sasha Levin · Linus Torvalds · 合并窗口 |
+| 2026-12-11 | [Servo 0.9：Google Docs 能加载，Speedometer 提速 55%](https://freelamp.com/articles/2026-12-11_servo-0-9-gdocs-speedometer/) | Servo · 浏览器引擎 · Rust · Google Docs · Speedometer · popover · CSS |
+| 2026-12-10 | [Linux 内核 7.5：Kbuild 四刀提速，drm/log 支持 HiDPI](https://freelamp.com/articles/2026-12-10_linux-7-5-kbuild-and-drml/) | Linux 内核 · Kbuild · 内核编译 · drm/log · Panthor · AMDXDNA |
 | 2026-12-15 | [WSL 3.1 发布：WSLC 加固、内存大页实验与一轮 bug 收割](https://freelamp.com/articles/2026-12-15_wsl-3-1-release/) | WSL · WSLC · memoryPageSize · HCS · 内存大页 · 安全加固 · 技术解读 |
 | 2026-12-14 | [Zotero MCP 供应链攻击：官方发布流程把木马推上 PyPI](https://freelamp.com/articles/2026-12-14_zotero-mcp-supply-chain-0-18-1/) | Zotero · MCP · 供应链攻击 · PyPI · attestation · 恶意软件 · 技术解读 |
 | 2026-12-14 | [Mailbird 官方安装包带毒：4.38.2 被篡改，签名仍有效](https://freelamp.com/articles/2026-12-14_mailbird-next-4-38-2-malware/) | Mailbird · 供应链攻击 · 代码签名 · 恶意软件 · IOC · Windows · 技术解读 |

@@ -2,7 +2,7 @@
 title: "Ubuntu 把 OpenPGP 也换成 Rust：Sequoia PGP 进入 26.10，未来或取代 GnuPG"
 date: 2026-10-02
 slug: ubuntu-sequoia-pgp
-tags: [Ubuntu, Sequoia PGP, OpenPGP, GnuPG, Rust, uutils, 内存安全, 26.10, 密码学, 译文]
+tags: ["Ubuntu", "Sequoia PGP", "OpenPGP", "GnuPG", "Rust", "uutils", "内存安全", "26.10", "密码学", "译文"]
 category: Linux Distributions
 author: FreeLAMP.com
 original_source: "Phoronix / OMG! Ubuntu / Ubuntu Discourse"

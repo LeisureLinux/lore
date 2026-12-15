@@ -2,7 +2,7 @@
 title: "Linux 7.3 是一个「全方位纪录」：两万多个提交、三千多名开发者，而 Phoronix 特意提到了 AI 带来的代码变动"
 date: 2026-10-19
 slug: linux-7-3-release-record-commits-ai-churn
-tags: [Linux内核, 7.3, Linus Torvalds, LWN, Phoronix, AI/LLM, 提交量, sched_ext, failfs, fchroot, BPF, ntfs3, SMB, XFS, 译者离场, 译文]
+tags: ["Linux内核", "7.3", "Linus Torvalds", "LWN", "Phoronix", "AI/LLM", "提交量", "sched_ext", "failfs", "fchroot", "BPF", "ntfs3", "SMB", "XFS", "译者离场", "译文"]
 category: Linux/运维
 author: FreeLAMP.com
 original_source: "LWN.net / Phoronix"
