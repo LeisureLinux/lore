@@ -17,6 +17,8 @@
 
 | 日期 | 标题 | 领域 |
 |------|------|------|
+| 2026-12-14 | [Zotero MCP 供应链攻击：官方发布流程把木马推上 PyPI](https://freelamp.com/articles/2026-12-14_zotero-mcp-supply-chain-0-18-1/) | Zotero · MCP · 供应链攻击 · PyPI · attestation · 恶意软件 · 技术解读 |
+| 2026-12-14 | [Mailbird 官方安装包带毒：4.38.2 被篡改，签名仍有效](https://freelamp.com/articles/2026-12-14_mailbird-next-4-38-2-malware/) | Mailbird · 供应链攻击 · 代码签名 · 恶意软件 · IOC · Windows · 技术解读 |
 | 2026-12-15 | [Ollama 与 Zed 领衔 CRN 2026 十大开源工具：AI 占七席](https://freelamp.com/articles/2026-12-15_crn-10-coolest-open-source-2026/) | 开源 · Ollama · Zed · Supabase · n8n · Milvus · Fluss · HugeGraph · 许可 · 技术解读 |
 | 2026-12-11 | [WSM 让 Mac 应用跑在 Windows 上：像 WSL 但装的是 macOS 系统](https://freelamp.com/articles/2026-12-11_wsm-macos-apps-on-windows/) | WSM · macOS · Windows · WSL · Xcode · 虚拟化 · Apple 许可 · 技术解读 |
 | 2026-12-10 | [Noctalia 要在 2027 年做完整 Wayland 桌面：四件套深度整合](https://freelamp.com/articles/2026-12-10_noctalia-full-desktop-2027/) | Noctalia · Wayland · Umbriel · Luciole · 桌面环境 · wlroots · C++23 · 技术解读 |
