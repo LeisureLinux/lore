@@ -17,7 +17,7 @@
 
 | 日期 | 标题 | 领域 |
 |------|------|------|
-| 2026-12-17 | [VAUR 用 AI 审核 AUR 包：13 万包筛掉 751 个](https://freelamp.com/articles/2026-12-17_vaur-ai-verified-aur-alternative/) | VAUR · AUR · Arch Linux · 供应链安全 · AI 审核 · 技术解读 |
+| 2026-12-17 | [Linux 内核 Dirty Wrap 漏洞：本地一秒 root，波及八年内核](https://freelamp.com/articles/2026-12-17_linux-dirty-wrap-cve-2026-145930/) | Linux 内核 · Dirty Wrap · CVE-2026-145930 · kTLS · 本地提权 · 容器逃逸 · 漏洞 |
 | 2026-12-17 | [Linux 镜像模式落地：RHEL 10.3 image builder CLI 转正](https://freelamp.com/articles/2026-12-17_rhel-10-3-image-builder-bootc/) | RHEL · bootc · image mode · 云镜像 · 容器 · 技术解读 |
 | 2026-12-16 | [OAuth 威胁的未来：AI Agent 让「能力」与「意图」彻底脱钩](https://freelamp.com/articles/2026-12-16_oauth-threats-agentic-intent-gap/) | OAuth · AI Agent · 提示注入 · Unit 42 · DPoP · 身份架构 |
 | 2026-12-15 | [Slax 2026.13：U 盘系统能加密保存内容，还加了访客账户与 37 种语言](https://freelamp.com/articles/2026-12-15_slax-2026-13-encrypted-saves/) | Slax · U 盘系统 · 加密 · Debian 13 · 轻量发行版 · 技术解读 |
