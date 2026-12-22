@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Linux 7.4 网络栈：BIG TCP 混合路径吞吐最高 +70%，pacing 卸载进网卡 | FreeLAMP.com</title>
+  <meta name="description" content="Linux 7.4 五项网络变化：BIG TCP 混合路径重分段（15.85→52.62 Gbps）、硬件 pacing 卸载进 NIC、bridge VLAN 转发 +10% Mpps、TCP ROCCET 抗 bufferbloat、br_netfilter 2027 移除。">
+  <meta name="keywords" content="linux, kernel, networking, big-tcp, tcp, roccet, pacing-offload, br-netfilter, nftables">
+  <meta name="author" content="FreeLAMP.com">
+  <meta name="date" content="">
+  <link rel="canonical" href="https://freelamp.com/articles/2026-12-22_linux-7-4-networking-tcp-pacing-roccet/">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+
+  <link rel="alternate" type="application/rss+xml" title="FreeLAMP.com RSS 订阅" href="/rss.xml">
+  <!-- Open Graph：文章页 -->
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Linux 7.4 网络栈：BIG TCP 混合路径吞吐最高 +70%，pacing 卸载进网卡">
+  <meta property="og:description" content="Linux 7.4 五项网络变化：BIG TCP 混合路径重分段（15.85→52.62 Gbps）、硬件 pacing 卸载进 NIC、bridge VLAN 转发 +10% Mpps、TCP ROCCET 抗 bufferbloat、br_netfilter 2027 移除。">
+  <meta property="og:url" content="https://freelamp.com/articles/2026-12-22_linux-7-4-networking-tcp-pacing-roccet/">
+  <meta property="og:image" content="https://freelamp.com/tc-promotion-banner-1200x400.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675">
+  <meta property="og:site_name" content="FreeLAMP.com">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="article:published_time" content="">
+  <meta property="article:modified_time" content="">
+  <meta property="article:author" content="FreeLAMP.com">
+  <meta property="article:section" content="linux">
+  <meta property="article:tag" content="linux">
+  <meta property="article:tag" content="kernel">
+  <meta property="article:tag" content="networking">
+  <meta property="article:tag" content="big-tcp">
+  <meta property="article:tag" content="tcp">
+  <meta property="article:tag" content="roccet">
+  <meta property="article:tag" content="pacing-offload">
+  <meta property="article:tag" content="br-netfilter">
+  <meta property="article:tag" content="nftables">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Linux 7.4 网络栈：BIG TCP 混合路径吞吐最高 +70%，pacing 卸载进网卡">
+  <meta name="twitter:description" content="Linux 7.4 五项网络变化：BIG TCP 混合路径重分段（15.85→52.62 Gbps）、硬件 pacing 卸载进 NIC、bridge VLAN 转发 +10% Mpps、TCP ROCCET 抗 bufferbloat、br_netfilter 2027 移除。">
+  <meta name="twitter:image" content="https://freelamp.com/tc-promotion-banner-1200x400.png">
+  <meta name="twitter:site" content="@LeisureLinux">
+  <meta name="twitter:creator" content="@LeisureLinux">
+
+  <!-- JSON-LD：TechArticle 结构化数据（SEO 核心） -->
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Linux 7.4 网络栈：BIG TCP 混合路径吞吐最高 +70%，pacing 卸载进网卡",
+  "description": "Linux 7.4 网络栈：BIG TCP 混合路径提速 3 倍，pacing 卸载进网卡  一手核对：Paolo Abeni《GIT PULL Networking for 7.4》https://lists.openwall.net/linux-kernel/2026/10/22/1687（2026-10-22，tag net-next-7.4）、Phoronix 报道https://www.",
+  "datePublished": "",
+  "dateModified": "",
+  "author": {
+    "@type": "Organization",
+    "name": "FreeLAMP.com",
+    "url": "https://freelamp.com/about-freelamp.html"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "FreeLAMP.com",
+    "url": "https://freelamp.com",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://freelamp.com/favicon.ico"
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://freelamp.com/articles/2026-12-22_linux-7-4-networking-tcp-pacing-roccet/"
+  },
+  "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "proficiencyLevel": "Expert",
+  "inLanguage": "zh-CN",
+  "keywords": "linux, kernel, networking, big-tcp, tcp, roccet, pacing-offload, br-netfilter, nftables",
+  "about": [
+    "linux",
+    "kernel",
+    "networking",
+    "big-tcp",
+    "tcp"
+  ],
+  "image": [
+    "https://freelamp.com/tc-promotion-banner-1200x400.png"
+  ]
+}
+  </script>
+
+  <!-- JSON-LD：BreadcrumbList 面包屑（由 json.dumps 生成，避免引号破坏） -->
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "FreeLAMP.com",
+      "item": "https://freelamp.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Linux 7.4 网络栈：BIG TCP 混合路径吞吐最高 +70%，pacing 卸载进网卡",
+      "item": "https://freelamp.com/articles/2026-12-22_linux-7-4-networking-tcp-pacing-roccet/"
+    }
+  ]
+}
+  </script>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      background: #F9FAFB; color: #374151; line-height: 1.75;
+    }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 24px; }
+    
+    nav {
+      background: #fff; border-bottom: 1px solid #E5E7EB;
+      padding: 12px 0; position: sticky; top: 0; z-index: 10;
+    }
+    nav .container { display: flex; align-items: center; justify-content: space-between; }
+    nav a { color: #059669; text-decoration: none; font-weight: 600; font-size: 14px; }
+    nav .brand { font-weight: 800; color: #111827; font-size: 15px; text-decoration: none; }
+    
+    .post-header { padding: 48px 0 32px; border-bottom: 1px solid #E5E7EB; margin-bottom: 32px; }
+    .post-date { font-size: 13px; color: #9CA3AF; font-weight: 600; letter-spacing: 1px; margin-bottom: 12px; }
+    .post-title { font-size: 28px; font-weight: 900; color: #111827; line-height: 1.3; letter-spacing: -0.5px; margin-bottom: 16px; }
+    .post-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .post-tags a {
+      background: #ECFDF5; color: #059669; padding: 3px 10px;
+      border-radius: 4px; font-size: 12px; font-weight: 600; text-decoration: none;
+    }
+    .post-tags a:hover { background: #D1FAE5; }
+    
+    .post-content { padding-bottom: 48px; }
+    .post-content h2 {
+      font-size: 22px; font-weight: 800; color: #111827;
+      margin: 40px 0 16px; padding-bottom: 8px;
+      border-bottom: 2px solid #059669;
+    }
+    .post-content h3 {
+      font-size: 17px; font-weight: 700; color: #111827;
+      margin: 28px 0 12px;
+    }
+    .post-content h4 {
+      font-size: 15px; font-weight: 700; color: #374151;
+      margin: 20px 0 10px;
+    }
+    .post-content p { margin-bottom: 16px; font-size: 15px; line-height: 1.9; }
+    .post-content ul, .post-content ol { margin: 0 0 16px 24px; }
+    .post-content li { margin-bottom: 8px; font-size: 15px; line-height: 1.8; }
+    .post-content strong { color: #059669; }
+    .post-content code {
+      background: #F3F4F6; color: #1F2937; padding: 2px 6px;
+      border-radius: 4px; font-size: 13px; font-family: 'SF Mono', Consolas, Monaco, monospace;
+    }
+    .post-content pre {
+      background: #1E293B; color: #E2E8F0; padding: 16px 20px;
+      border-radius: 8px; overflow-x: auto; margin-bottom: 20px;
+      font-size: 13px; line-height: 1.6;
+    }
+    .post-content pre code {
+      background: none; color: inherit; padding: 0; font-size: inherit;
+    }
+    .post-content table {
+      width: 100%; border-collapse: collapse; margin-bottom: 20px;
+      font-size: 13px;
+    }
+    .post-content th {
+      background: #059669; color: #fff; padding: 10px 12px;
+      text-align: left; font-weight: 700;
+    }
+    .post-content td {
+      padding: 8px 12px; border-bottom: 1px solid #E5E7EB;
+    }
+    .post-content tr:nth-child(even) td { background: #F9FAFB; }
+    .post-content blockquote {
+      border-left: 4px solid #059669; background: #ECFDF5;
+      padding: 12px 20px; margin: 0 0 20px; border-radius: 0 8px 8px 0;
+    }
+    .post-content hr { border: none; border-top: 1px solid #E5E7EB; margin: 32px 0; }
+    
+    .buy-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      margin: 8px 0 24px; padding: 16px 20px;
+      background: #FFF7F7; border: 1px solid #FFD9D9; border-radius: 12px;
+    }
+    .buy-card .buy-label { color: #E6373A; font-weight: 600; font-size: 13px; }
+    .buy-card .buy-text { color: #6B7280; font-size: 13px; line-height: 1.6; margin-top: 4px; }
+    .buy-card .buy-btn {
+      flex-shrink: 0; display: inline-block; background: #E6373A; color: #fff;
+      padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: 600;
+      text-decoration: none; white-space: nowrap;
+    }
+    .buy-card .buy-btn:hover { background: #cf2c2f; }
+    .buy-card.buy-card-prod { align-items: stretch; }
+    .buy-prod-img {
+      flex-shrink: 0; display: block; width: 92px; height: 92px;
+      border-radius: 8px; overflow: hidden; border: 1px solid #FFD9D9;
+      background: #fff;
+    }
+    .buy-prod-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .buy-info { flex: 1; min-width: 0; }
+    .buy-card .buy-prod-title {
+      margin-top: 6px; color: #111827; font-size: 13px; font-weight: 600;
+      line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical; overflow: hidden;
+    }
+    @media (max-width: 520px) {
+      .buy-card.buy-card-prod { flex-wrap: wrap; }
+      .buy-card.buy-card-prod .buy-btn { width: 100%; text-align: center; }
+    }
+    .tc-ad { margin: 20px 0 24px; }
+    .tc-ad .tc-ad-label {
+      display: block; text-align: right; font-size: 11px;
+      color: #9CA3AF; line-height: 1; margin-bottom: 3px;
+    }
+    .tc-ad a { display: block; border-radius: 8px; overflow: hidden; }
+    .tc-ad a:hover { opacity: 0.92; }
+    .tc-ad img {
+      width: 100%; height: auto; display: block;
+      border: 1px solid #E5E7EB; border-radius: 8px; background: #fff;
+    }
+    .share-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+      padding: 22px 0 26px; margin-top: 8px;
+      border-top: 1px dashed #E5E7EB;
+    }
+    .share-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 44px; height: 44px; border-radius: 50%;
+      border: none; cursor: pointer; padding: 0;
+      color: #fff; transition: transform .15s ease, box-shadow .15s ease;
+      box-shadow: 0 2px 6px rgba(0,0,0,.14);
+    }
+    .share-btn:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,.20); }
+    .share-btn:active { transform: translateY(-1px); }
+    .share-btn svg { width: 24px; height: 24px; fill: #fff; }
+    .ico-wx { background: #07C160; }
+    .ico-weibo { background: #E6162D; }
+    .ico-x { background: #000; }
+
+    .post-comments {
+      margin-top: 40px; padding: 28px 28px 40px;
+      border: 1px solid #D1FAE5; border-radius: 16px;
+      background: #FFFFFF; box-shadow: 0 4px 24px rgba(5,150,105,0.08);
+    }
+    .comments-head {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 6px;
+    }
+    .comments-head .comments-badge {
+      font-size: 12px; font-weight: 800; color: #fff; background: #059669;
+      padding: 3px 10px; border-radius: 999px; letter-spacing: .5px;
+    }
+    .comments-title {
+      font-size: 20px; font-weight: 900; color: #059669;
+      margin: 0;
+    }
+    .comments-sub {
+      font-size: 13px; color: #6B7280; margin-bottom: 20px;
+      padding-bottom: 16px; border-bottom: 1px solid #E5E7EB;
+    }
+    .giscus { min-height: 320px; }
+
+    footer {
+      text-align: center; padding: 32px 0; color: #9CA3AF;
+      font-size: 13px; border-top: 1px solid #E5E7EB;
+    }
+    footer a { color: #059669; text-decoration: none; }
+  </style>
+  <!-- 百度统计（异步加载，不阻塞渲染） -->
+  <script>
+  var _hmt = _hmt || [];
+  (function() {
+    var hm = document.createElement("script");
+    hm.src = "https://hm.baidu.com/hm.js?aa427f018a2cbb4f12e8b81eda96de51";
+    var s = document.getElementsByTagName("script")[0];
+    s.parentNode.insertBefore(hm, s);
+  })();
+  </script>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a class="brand" href="/">FreeLAMP.com 像风一样自由</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <article itemscope itemtype="https://schema.org/TechArticle">
+      <div class="post-header">
+        <div class="post-date" itemprop="datePublished" content=""></div>
+        <h1 class="post-title" itemprop="headline">Linux 7.4 网络栈：BIG TCP 混合路径吞吐最高 +70%，pacing 卸载进网卡</h1>
+        <div class="post-tags"><a itemprop="keywords" href="/tags/linux/">linux</a><a itemprop="keywords" href="/tags/kernel/">kernel</a><a itemprop="keywords" href="/tags/networking/">networking</a><a itemprop="keywords" href="/tags/big-tcp/">big-tcp</a><a itemprop="keywords" href="/tags/tcp/">tcp</a><a itemprop="keywords" href="/tags/roccet/">roccet</a><a itemprop="keywords" href="/tags/pacing-offload/">pacing-offload</a><a itemprop="keywords" href="/tags/br-netfilter/">br-netfilter</a><a itemprop="keywords" href="/tags/nftables/">nftables</a></div>
+        <meta itemprop="author" content="FreeLAMP.com">
+        <meta itemprop="license" content="https://creativecommons.org/licenses/by-sa/4.0/">
+      </div>
+
+      <div class="post-content" itemprop="articleBody">
+<blockquote>一手核对：[Paolo Abeni《[GIT PULL] Networking for 7.4》](https://lists.openwall.net/linux-kernel/2026/10/22/1687)（2026-10-22，tag <code>net-next-7.4</code>）、<a href="https://www.phoronix.com/news/Linux-7.4-Networking" target="_blank" rel="noopener noreferrer">Phoronix 报道</a>（Michael Larabel，2026-10-29）、<a href="https://www.networkworld.com/article/4262743/linux-7-4-boosts-tcp-performance-and-advances-network-hardware-offload.html" target="_blank" rel="noopener noreferrer">Network World 报道</a>（Sean Michael Kerner，2026-12-18）、<a href="https://lkml.iu.edu/2606.0/05467.html" target="_blank" rel="noopener noreferrer">TCP ROCCET 补丁 v3 cover letter</a>（Tim Fuechsel / Lukas Prause，2026-06-03）与 <a href="https://arxiv.org/abs/2510.25281" target="_blank" rel="noopener noreferrer">WONS 2026 论文</a>。</blockquote>
+    <!-- 腾讯云 CPS 推广横幅 -->
+    <div class="tc-ad">
+      <span class="tc-ad-label">推广</span>
+      <a href="https://curl.qcloud.com/P0rebqgV" target="_blank" rel="nofollow noopener sponsored" title="【腾讯云】2核2G4M 服务器新客99元/年起">
+        <img src="https://freelamp.com/tc-promotion-banner-1200x400.png" alt="【腾讯云】2核2G4M 服务器新客99元/年起" loading="lazy" decoding="async">
+      </a>
+    </div>
+
+<p>Linux 7.4 是 2026 年最后一个主要内核版本，<strong>近 24000 个提交、约 3500 名贡献者，其中 1000 多名是新面孔</strong>。Linus Torvalds 在 12 月 20 日的发布通告里说，最后一周被网络和 GPU 驱动更新占满了——这一周相当大，但没什么特别吓人的东西，只是「一如既往」，所以没有理由推迟 7.4 的发布。</p>
+<p>对做网络的人来说，这一版有<strong>五项值得单独看的变化</strong>。下面按「对你有没有用」排序。</p>
+<h2>一、BIG TCP 混合路径：15.85 → 52.62 Gbps</h2>
+<p>这是本次最实用的一条，因为它修的是<strong>虚拟化环境里天天遇到的场景</strong>。</p>
+<h3>问题出在哪</h3>
+<p>BIG TCP 让内核一次处理更大的 TCP 数据块（GSO 批次），减少 CPU 开销，最终还是要切成小包发出去。</p>
+<p>但现实是：<strong>一条路径上不是每个网卡都支持 BIG TCP。</strong></p>
+<p>SmartX 的王展在补丁里说得很直白：<strong>BIG TCP 是按网络设备逐个协商的，所以同一条路径上 BIG TCP 和非 BIG TCP 端口可以共存。</strong></p>
+<p><strong>之前的行为：</strong> 当一个批次超过下一跳网卡的 TSO 上限时，内核会把它<strong>打散成一个个 MSS 大小的裸段</strong>——即使那张网卡完全有能力自己分段较小的批次。</p>
+<p>结果就是：卸载能力白白丢掉了，CPU 全花在软件分段上。</p>
+<h3>7.4 怎么修</h3>
+<p>把符合条件的超大批次<strong>切成能塞进下一跳设备上限的较小 GSO 包</strong>，而不是 MSS 大小的裸段——<strong>保留了硬件分段的能力</strong>。</p>
+<p>pull request 里的口径是「混合 BIG TCP / 非 BIG TCP 路径吞吐最高提升 <strong>70%</strong>」。王展在虚拟化路径上的实测更夸张：</p>
+<table><thead><tr><th>场景（veth 虚拟网卡启用 BIG TCP，客机内未启用）</th><th>之前</th><th>之后</th></tr></thead><tbody><tr><td>IPv4 TCP 吞吐</td><td>15.85 Gbps</td><td><strong>52.62 Gbps</strong></td></tr><tr><td>IPv6 TCP 吞吐</td><td>15.78 Gbps</td><td><strong>51.93 Gbps</strong></td></tr></tbody></table>
+<p><strong>约 3.3 倍。</strong></p>
+<h3>谁该关心</h3>
+<ul><li><strong>虚拟化宿主</strong>：veth / tap 设备开了 BIG TCP、客机没开——这正是最常见的组合</li><li><strong>容器网络</strong>：同上，CNI 的 veth 对就是典型混合路径</li><li><strong>云主机之间的东西向流量</strong></li></ul>
+<h2>二、硬件 pacing 卸载：发包时序交给网卡</h2>
+<h3>什么是 packet pacing</h3>
+<p>pacing（节拍发送）的作用是<strong>把包摊开发</strong>，而不是一股脑 burst 出去打爆网络缓冲。Linux 的 <code>sch_fq</code> 调度器一直在做这件事，但<strong>是主机 CPU 在算「什么时候该发这个包」</strong>。</p>
+<h3>7.4 的变化</h3>
+<p>新增一个 rtnetlink 属性 <strong><code>pacing_offload</code></strong>，与 <code>sch_fq</code> 集成：</p>
+<ul><li>主机不再等到「包该发了」才动手</li><li><strong>驱动直接把计划发送时间交给网卡</strong>，由 NIC / SmartNIC 控制时序和间隔</li></ul>
+<p>这项工作是 Google 的 <strong>Willem de Bruijn</strong> 主导的（11 个提交），首发接进的是 Intel 的 <strong>IDPF</strong>（Infrastructure Data Path Function）驱动。</p>
+<p><strong>两个前提：</strong></p>
+<ol><li><strong>默认不开启</strong></li><li><strong>需要底层网卡硬件和固件支持</strong></li></ol>
+<p>所以短期内这是给云厂商和 SmartNIC 用户准备的，不是桌面用户的开关。</p>
+<h2>三、bridge VLAN 转发：+10% Mpps，CPU 同幅下降</h2>
+<p>Linux bridge 是连接虚拟机及其网络的常用件。7.4 优化了 VLAN 流量的转发路径：</p>
+<ul><li><strong>把 port-VLAN 信息直接缓存进 bridge 的 FDB（转发数据库）条目</strong></li><li>泛洪时<strong>只考虑 VLAN 成员</strong></li></ul>
+<p>这样在标准单播转发路径上<strong>省掉两次哈希查找</strong>。</p>
+<p>内核开发者 Nikolay Aleksandrov 用 <strong>64 字节 VLAN 包</strong>实测：<strong>每秒转发包数约 +10%，转发消耗的 CPU 周期同幅下降。</strong></p>
+<p>64 字节小包正是转发性能测试的最严苛场景——这条收益对虚拟化和 NFV 环境是实打实的。</p>
+<h2>四、TCP ROCCET：给蜂窝网络的 CUBIC 变体</h2>
+<p>拥塞控制在 Linux 7.0 那一版就有大改进，7.4 继续。新增 <strong>TCP ROCCET</strong>（RTT-Oriented CUBIC Congestion Control Extension）。</p>
+<h3>要解决的问题</h3>
+<p>CUBIC 在探测可用带宽时会<strong>把网络缓冲灌满</strong>，结果就是 bufferbloat——包在队列里排队，延迟飙升。</p>
+<p>Tim Fuechsel 在补丁里说：</p>
+<p>Tim Fuechsel 在补丁里说：这在<strong>移动网络的大缓冲区</strong>下尤其成问题。</p>
+<h3>ROCCET 怎么判断「是在填缓冲还是在提吞吐」</h3>
+<p>它加了<strong>两个指标</strong>：</p>
+<ol><li><strong>srRTT</strong>：sRTT（内核用 EWMA 平滑过的 RTT）相对<strong>历史最小 sRTT</strong> 的变化率，再做一次 EWMA 平滑</li><li><strong>ACK 到达率</strong>：在 <strong>5 个 RTT 的窗口</strong>内采样，与同期累计 cwnd 之和比较</li></ol>
+<p>逻辑很直接：<strong>如果 CUBIC 增大了发送速率或窗口，但 ACK 到达率没变——说明连接被瓶颈链路容量卡住了，再发只是在填缓冲。</strong> 这时 ROCCET 降速。</p>
+<h3>两个阶段</h3>
+<ul><li><strong>LAUNCH</strong>（扩展版慢启动）：ROCCET <strong>不用 HyStart</strong>，因为在蜂窝网络里 HyStart 会过早进入拥塞避免。它用 srRTT + ACK 到达率的组合判断退出点——100 ms 窗口内 ACK 数与累计 cwnd 之差超过 10 段、且 srRTT 超过 100%，就退出慢启动。<strong>初始慢启动期间忽略丢包</strong>（5G 的 L2 DRX / HARQ 重传会误报）。</li><li><strong>ORBITER</strong>（拥塞避免）：只看 srRTT。5 个 RTT 内 ACK 数偏离累计 cwnd 超过 20%，且相对 RTT 变化超过 100%，就生成 ROCCET CE 降窗。<strong>CE 之后 100 ms 内不增不减</strong>——因为缓冲还没排空。</li></ul>
+<h3>实测结果（要诚实看）</h3>
+<p>论文和补丁的口径一致，<strong>有好有坏</strong>：</p>
+<table><thead><tr><th>指标</th><th>ROCCET vs CUBIC</th></tr></thead><tbody><tr><td>sRTT（延迟）</td><td><strong>更好</strong>——ROCCET 的 sRTT 全部低于 CUBIC 的 25% 分位</td></tr><tr><td>goodput（吞吐）</td><td><strong>略低</strong>——中位数比 CUBIC 低约 10 Mbps</td></tr><tr><td>vs BBRv3</td><td>goodput 分布接近，延迟略优</td></tr></tbody></table>
+<p><strong>为什么 goodput 反而低？</strong> 论文自己解释了：CUBIC 把管道灌满、RLC 缓冲从不空，所以能榨出每一分可用 goodput——<strong>而这是 ROCCET 检测不到的</strong>。换句话说，ROCCET 是主动放弃了「靠排队换来的吞吐」。</p>
+<p>真实 5G NR-NSA 网络跑了 <strong>285 次测量</strong>（每次 20 秒、交替拥塞控制、筛掉载波带宽不足 90 MHz 的样本），结论是 ROCCET 明显改进了 CUBIC，性能至少与 BBRv3 持平。</p>
+<h3>怎么启用</h3>
+<p>ROCCET 是<strong>发送端 only</strong> 的修改，编译成独立模块（<code>CONFIG_TCP_CONG_ROCCET</code>，<strong>默认 n</strong>）：</p>
+<pre><code class="bash"># 加载后按连接启用
+sysctl -w net.ipv4.tcp_congestion_control=roccet</code></pre>
+<p><strong>注意：这是 CUBIC 的变体，不是替代品。</strong> 普通有线/数据中心场景继续用 CUBIC 或 BBR 就行；ROCCET 的目标场景是<strong>大缓冲的蜂窝网络</strong>。</p>
+<h2>五、br_netfilter 被判死刑：2027 移除</h2>
+<p>这条对运维影响最直接。</p>
+<h3>它是什么</h3>
+<p><code>br_netfilter</code> 这个老模块让 <strong>iptables / ip6tables 规则能作用于穿过 Linux bridge 的流量</strong>——它把桥接包当路由包处理，从而能用 iptables 过滤和连接跟踪。</p>
+<h3>问题</h3>
+<p><strong>重新配置挂在 bridge 上的网络设备，在某些条件下会让内核崩溃。</strong></p>
+<p>netfilter 开发者 Florian Westphal 的原话很不留情面：</p>
+<p>netfilter 开发者 Florian Westphal 的原话很不留情面：<strong>br_netfilter 的 bug 太多了</strong>，要排上移除计划，并在 user namespace 里禁用这个功能。</p>
+<h3>7.4 做了什么</h3>
+<p><strong>在「非初始 user namespace 拥有的 network namespace」里禁用该功能</strong>——也就是某些 <strong>rootless 容器</strong>部署用的那些 netns。</p>
+<p><strong>完整的移除排在 2027 年。</strong> 内核文档建议<strong>改用 nftables</strong>。</p>
+<h3>谁要提前动手</h3>
+<ul><li><strong>rootless 容器用户</strong>：如果你的方案依赖 iptables 过滤桥接流量，升级后可能直接失效</li><li><strong>企业网络</strong>：任何靠 iptables 过滤 bridge 流量的地方，都得在 2027 年前迁到 nftables</li></ul>
+<h2>其他值得一提的</h2>
+<p>来自 pull request 的清单：</p>
+<p><strong>驱动：</strong></p>
+<ul><li><strong>Meta 二代自研网卡 <code>mpnic</code></strong>（出自 Mesa 项目）——一代是 <code>fbnic</code></li><li><strong>Nebula Matrix NIX 驱动骨架</strong>（<code>nbl</code>）首次进内核</li><li><code>fbnic</code>（Meta 一代）支持<strong>大 io_uring 零拷贝 RX 缓冲区</strong></li><li><strong>Microsoft vNIC (<code>mana</code>) 加 BQL 支持</strong></li><li>nVidia/Mellanox：data direct 基础设施从 IB 移到 core，为 netdev 支持做准备；每条卸载 TC 规则占用的内存减少</li><li>Intel <code>i40e</code>：XDP metadata 支持 RX hash 和 VLAN tag；<code>ice</code>：通过 DPLL 子系统暴露 E825 TSPLL 状态</li><li>Qualcomm PPE 驱动支持 IPQ5424；Synopsys STMMAC 支持 RK3568 SGMII、Allwinner H616 EMAC1、UltraRISC DP1000、Qualcomm sa8255p</li></ul>
+<p><strong>核心：</strong></p>
+<ul><li><strong>RSS key 生成改进</strong>：让流分散到所有 RX 队列——之前的随机 key 可能让某些队列一直闲置</li><li>继续拆 <code>rtnl_lock</code> 依赖：per-netns ARP/ND 邻居表、hsr/netkit/sit/vlan/vxlan 的 RCU 保护配置与无 rtnl_lock 的 <code>fill_info()</code></li><li>新增 ethtool 命令列出接口的前置端口（含 SFP  cages 和模块），用 <code>phy_port</code> 表示</li><li>BIG TCP 支持 bareudp 隧道</li><li>移除 <code>IPV6_ADDRFORM</code> socket 选项，禁止有 bug 的 TCP 状态转换</li></ul>
+<p><strong>无线：</strong> WiFi Aware 与 WiFi 8 相关工作继续推进；Realtek <code>rtw88</code> 支持 RTL8723BS（替换 staging 里那个简陋的 <code>rtl8723bs</code>）；联发科蓝牙驱动支持 MT7928、Qualcomm 蓝牙支持 QCC2072。</p>
+<h2>我该做什么</h2>
+<p><strong>升级优先级：</strong></p>
+<table><thead><tr><th>场景</th><th>建议</th></tr></thead><tbody><tr><td>虚拟化宿主 / 容器网络</td><td><strong>值得升</strong>——BIG TCP 混合路径那条是数倍级收益</td></tr><tr><td>云厂商 / SmartNIC</td><td>pacing offload 需要硬件+固件配合，等供应商支持</td></tr><tr><td>rootless 容器</td><td><strong>先测 br_netfilter 依赖</strong>，升级后可能失效</td></tr><tr><td>企业网络（iptables 过滤桥接）</td><td><strong>2027 年前必须迁 nftables</strong></td></tr><tr><td>蜂窝/5G 网关</td><td>ROCCET 值得试，但注意 goodput 会略降</td></tr></tbody></table>
+<p><strong>验证 BIG TCP 是否生效：</strong></p>
+<pre><code class="bash"># 看设备的 GSO 上限（BIG TCP 设备通常远大于 64KB）
+ethtool -k &lt;iface&gt; | grep -E 'tcp-segmentation-offload|tx-checksum'
+cat /sys/class/net/&lt;iface&gt;/gso_max_size</code></pre>
+<p><strong>验证 ROCCET：</strong></p>
+<pre><code class="bash"># 需要内核编译时开了 CONFIG_TCP_CONG_ROCCET
+sysctl net.ipv4.tcp_available_congestion_control   # 看有没有 roccet</code></pre>
+<h2>参考</h2>
+<ul><li>[Paolo Abeni《[GIT PULL] Networking for 7.4》](https://lists.openwall.net/linux-kernel/2026/10/22/1687)（2026-10-22）</li><li><a href="https://www.phoronix.com/news/Linux-7.4-Networking" target="_blank" rel="noopener noreferrer">Phoronix：Linux 7.4 Networking Brings Hardware Pacing Offload, New Drivers &amp; More Performance</a>（Michael Larabel，2026-10-29）</li><li><a href="https://www.networkworld.com/article/4262743/linux-7-4-boosts-tcp-performance-and-advances-network-hardware-offload.html" target="_blank" rel="noopener noreferrer">Network World：Linux 7.4 boosts TCP performance and advances network hardware offload</a>（Sean Michael Kerner，2026-12-18）</li><li><a href="https://lkml.iu.edu/2606.0/05467.html" target="_blank" rel="noopener noreferrer">TCP ROCCET 补丁 v3 cover letter</a>（Tim Fuechsel / Lukas Prause，2026-06-03）</li><li><a href="https://arxiv.org/abs/2510.25281" target="_blank" rel="noopener noreferrer">WONS 2026 论文：TCP ROCCET — An RTT-Oriented CUBIC Congestion Control Extension for 5G and Beyond Networks</a>（Lukas Prause, Mark Akselrod）</li><li><a href="https://9to5linux.com/linux-kernel-7-4-officially-released-this-is-whats-new" target="_blank" rel="noopener noreferrer">9to5Linux：Linux Kernel 7.4 Officially Released</a>（Marcus Nestor，2026-12-20）</li></ul>
+    <aside class="cross-ref" style="margin:40px 0 8px;padding:18px 20px;border:1px solid var(--border,#e5e7eb);border-radius:10px;background:var(--bg-soft,#fafafa);font-size:14px;line-height:1.9;color:var(--text-muted,#555);">
+      <p style="margin:0 0 6px;font-weight:600;color:var(--text,#222);">📌 本文同步发布于</p>
+      <p style="margin:0;">微信公众号 <strong>LeisureLinux</strong> ｜ B站视频频道 <a href="https://space.bilibili.com/517298151" target="_blank" rel="noopener">LeisureLinux</a> （图文深度版与视频版同步更新）</p>
+    </aside>
+
+      </div>
+    </article>
+
+    <!-- 京东购买卡片（CPS 推广，带商品图） -->
+    <div class="buy-card buy-card-prod">
+      <a class="buy-prod-img" href="https://u.jd.com/4DxNxMi" target="_blank" rel="nofollow noopener sponsored" aria-hidden="true" tabindex="-1"><img src="https://freelamp.com/jd-aohan-xiaomi.jpg" alt="农合天下 内蒙古赤峰敖汉黄小米 五谷杂粮 5斤" loading="lazy" decoding="async"></a>
+      <div class="buy-info">
+        <span class="buy-label">支持作者</span>
+        <div class="buy-text">本文有帮助？可看看下方这款相关商品，通过京东下单给作者一点小支持。</div>
+        <div class="buy-prod-title">农合天下 内蒙古赤峰敖汉黄小米 五谷杂粮 5斤</div>
+      </div>
+      <a class="buy-btn" href="https://u.jd.com/4DxNxMi" target="_blank" rel="nofollow noopener sponsored">京东购买 ↗</a>
+    </div>
+
+
+    <!-- 社交媒体分享栏：文章结尾、评论区上方（品牌小图标） -->
+    <div class="share-bar">
+      <button type="button" class="share-btn ico-wx" onclick="shareWechat()" title="微信扫码分享" aria-label="分享到微信">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .718-.098 11.223 11.223 0 0 0 2.836.379c.276 0 .543-.027.811-.05-.03-.21-.049-.424-.049-.642 0-3.893 3.567-7.05 7.964-7.05.158 0 .313.012.469.02C17.367 5.119 13.484 2.188 8.691 2.188zm-2.51 4.925c.653 0 1.182.523 1.182 1.168 0 .645-.529 1.168-1.182 1.168-.653 0-1.182-.523-1.182-1.168 0-.645.529-1.168 1.182-1.168zm5.925 0c.653 0 1.182.523 1.182 1.168 0 .645-.529 1.168-1.182 1.168-.653 0-1.182-.523-1.182-1.168 0-.645.529-1.168 1.182-1.168zM20.985 12.242c0 3.542-3.319 6.414-7.414 6.414-.72 0-1.416-.09-2.064-.256a.63.63 0 0 0-.524.07l-1.386.81a.28.28 0 0 1-.122.04.215.215 0 0 1-.212-.215c0-.052.021-.104.035-.154l.285-1.079a.43.43 0 0 0-.156-.485C8.082 16.811 7.1 15.548 7.1 14.057c0-3.542 3.319-6.414 7.414-6.414 4.095 0 6.471 2.872 6.471 6.414zm-2.894-.646c-.476 0-.862-.382-.862-.852 0-.47.386-.852.862-.852.476 0 .862.382.862.852 0 .47-.386.852-.862.852zm-3.517 0c-.476 0-.862-.382-.862-.852 0-.47.386-.852.862-.852.476 0 .862.382.862.852 0 .47-.386.852-.862.852z"/></svg>
+      </button>
+      <button type="button" class="share-btn ico-weibo" onclick="openShare('https://service.weibo.com/share/share.php?url='+encodeURIComponent(SHARE.url)+'&title='+encodeURIComponent(SHARE.title))" title="分享到微博" aria-label="分享到微博">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M10.996 1.885c-4.944.047-9.071 3.731-9.993 8.484-.984 5.069 3.143 9.193 8.787 9.193 4.832 0 8.752-3.375 9.755-7.884.505-2.274.05-4.487-1.537-6.033-1.37-1.336-3.36-1.947-5.506-1.761h-1.506zM9.173 16.142c-3.227.013-5.84-1.826-5.84-4.107 0-2.281 2.614-4.119 5.84-4.107 3.227.011 5.84 1.849 5.84 4.13 0 2.281-2.613 4.071-5.84 4.084zm0-1.554c2.42.011 4.38-1.14 4.38-2.546 0-1.406-1.96-2.548-4.38-2.548-2.42 0-4.38 1.142-4.38 2.548 0 1.406 1.96 2.535 4.38 2.546zm0-3.826c1.091 0 1.975.573 1.975 1.28s-.884 1.28-1.975 1.28-1.975-.573-1.975-1.28.884-1.28 1.975-1.28zm4.631-5.902c-1.396-.527-1.093-2.264.411-2.348 1.504-.084 2.331 1.546.913 2.213-.354.166-.763.225-1.324.135zm-1.324 1.544c2.279.15 3.536 1.782 2.829 3.549-.707 1.768-3.195 2.484-5.475 2.335-2.279-.15-3.536-1.782-2.829-3.549.708-1.768 3.196-2.484 5.475-2.335zM14.972 3.394c.694.055 1.224.223 1.59.504.366.28.502.651.407 1.112-.095.461-.489.648-.783.701-.295.054-.747-.014-1.356-.203-.609-.188-.799-.642-.569-1.361.23-.72.447-1.065.711-1.002zm-3.977.238c-2.273.022-4.576 1.112-6.205 2.827-1.319 1.388-2.102 3.085-2.178 4.88-.077 1.795.585 3.617 1.738 5.124 1.153 1.506 2.841 2.511 4.709 2.858 1.868.348 3.876-.042 5.533-1.065 1.656-1.022 2.884-2.559 3.421-4.369.537-1.81.417-3.791-.211-5.344-.629-1.554-1.846-2.832-3.476-3.602-1.233-.583-2.549-.847-3.834-.841z"/></svg>
+      </button>
+      <button type="button" class="share-btn ico-x" onclick="openShare('https://twitter.com/intent/tweet?text='+encodeURIComponent(SHARE.title+' '+SHARE.url))" title="分享到 X" aria-label="分享到 X">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
+      </button>
+    </div>
+
+    <!-- giscus 点评（GitHub Discussions 驱动） -->
+    <section class="post-comments" id="comments">
+      <div class="comments-head">
+        <h2 class="comments-title">点评与讨论</h2>
+        <span class="comments-badge">GITHUB 账号登录</span>
+      </div>
+      <p class="comments-sub">有疑问、有补充、有不同看法？欢迎留下你的点评，一起把技术聊透。👇</p>
+      <div class="giscus" id="giscus">
+        <script src="https://giscus.app/client.js"
+          data-repo="LeisureLinux/lore"
+          data-repo-id="R_kgDOTpxbbg"
+          data-category="General"
+          data-category-id="DIC_kwDOTpxbbs4DCp0C"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+        </script>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+
+      <!-- 腾讯云 WorkBuddy CPS footer 推广条 -->
+      <div style="max-width:640px;margin:0 auto 22px;padding:12px 16px;border:1px solid #E5E7EB;border-radius:12px;background:#F9FAFB;display:flex;align-items:center;gap:12px;">
+        <a href="https://cloud.tencent.com/act/cps/redirect?redirect=6871&amp;cps_key=67b706032429841cde38a5f27b3aca89&amp;from=console&amp;cps_promotion_id=103055" target="_blank" rel="nofollow noopener sponsored" aria-hidden="true" tabindex="-1"><img src="https://freelamp.com/workbuddy-logo.jpg" alt="" loading="lazy" decoding="async" style="width:44px;height:44px;border-radius:10px;object-fit:cover;flex-shrink:0;"></a>
+        <a href="https://cloud.tencent.com/act/cps/redirect?redirect=6871&amp;cps_key=67b706032429841cde38a5f27b3aca89&amp;from=console&amp;cps_promotion_id=103055" target="_blank" rel="nofollow noopener sponsored" title="【腾讯云】WorkBuddy 全场景 AI 办公工作台，团队旗舰版低至198元/月" style="flex:1;min-width:0;color:#374151;text-decoration:none;font-size:13px;font-weight:600;line-height:1.55;text-align:left;">【腾讯云】WorkBuddy 全场景 AI 办公工作台，团队旗舰版低至198元/月</a>
+        <a href="https://cloud.tencent.com/act/cps/redirect?redirect=6871&amp;cps_key=67b706032429841cde38a5f27b3aca89&amp;from=console&amp;cps_promotion_id=103055" target="_blank" rel="nofollow noopener sponsored" style="flex-shrink:0;padding:6px 14px;border-radius:999px;background:#059669;color:#fff;font-size:12px;font-weight:600;text-decoration:none;">了解详情 ↗</a>
+      </div>
+
+      <p>© 2026 LeisureLinux · <a href="https://github.com/LeisureLinux/lore">GitHub</a> · <a href="/about-freelamp.html">关于 FreeLAMP</a> · <a href="/rss.xml">RSS 订阅</a> · <a href="/leisurelinux.html">LeisureLinux</a></p>
+      <p style="margin-top: 8px; font-size: 12px;">本文以 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> 协议开源</p>
+      <!-- 备案号占位:ICP 备案已按要求移除;需要时在此处加回 <p class="beian">…</p>
+      公安备案号待补充:把下方链接里的 recordcode 与文案替换成实际值
+      <a href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=待补充" target="_blank" rel="nofollow" style="margin-left: 12px;">沪公网安备 待补充号</a>
+      -->
+    </div>
+  </footer>
+
+  <script>
+    var SHARE = {
+      url: "https://freelamp.com/articles/2026-12-22_linux-7-4-networking-tcp-pacing-roccet/",
+      title: "Linux 7.4 \u7f51\u7edc\u6808\uff1aBIG TCP \u6df7\u5408\u8def\u5f84\u541e\u5410\u6700\u9ad8 +70%\uff0cpacing \u5378\u8f7d\u8fdb\u7f51\u5361"
+    };
+    function openShare(u) { window.open(u, '_blank', 'noopener,width=680,height=560'); }
+    function shareWechat() { window.open('https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=10&data=' + encodeURIComponent(SHARE.url), 'wechat_qr', 'width=380,height=420,noopener'); }
+  </script>
+</body>
+</html>
