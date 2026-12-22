@@ -50,7 +50,7 @@
   "@context": "https://schema.org",
   "@type": "TechArticle",
   "headline": "Linux 7.5：4K Direct I/O 读取提速，VFS Iomap 简化单 extent 路径",
-  "description": "Linux 7.5：4K Direct I/O 读取提速，VFS Iomap 简化单 extent 路径  原文：Faster 4K Direct I/O Reads With Linux 7.5https://www.phoronix.com/news/Linux-7.5-Faster-4K-Direct-Read（Phoronix，2026-12-21）。一手核对 VFS Iomap 7.5 ",
+  "description": "Linux 7.5：4K Direct I/O 读取提速，Iomap 简化路径  原文：Faster 4K Direct I/O Reads With Linux 7.5https://www.phoronix.com/news/Linux-7.5-Faster-4K-Direct-Read（Phoronix，2026-12-21）。一手核对 VFS Iomap 7.5 Pull Request（",
   "datePublished": "",
   "dateModified": "",
   "author": {
@@ -315,8 +315,7 @@
 <p><strong>背景：</strong> VFS 的 Iomap 层是文件系统（ext4、XFS 等）和块层之间的通用映射接口。Direct I/O 读取有一条「simple」路径——只映射<strong>单个 extent</strong>，完成后<strong>不回调</strong>文件系统。</p>
 <p><strong>问题：</strong> 这条 simple 路径以前用的是 <code>struct iomap_iter</code>——一个为多 extent 迭代设计的较大结构体。对单 extent 场景，这个结构体是过度设计：字段多、栈上占空间、初始化开销大。</p>
 <p><strong>改动：</strong> 改用普通的 <code>struct iomap</code>（更小的结构体）+ 一个<strong>专用回调</strong>。ext4 和 XFS 的回调里各重复了一点代码（因为不再走通用迭代器），但省掉了结构体膨胀和多余的迭代逻辑。</p>
-<p>用 Christian Brauner 的话说：</p>
-<blockquote>"The simple direct I/O read path only ever maps a single extent and never calls back into the filesystem on completion. So it doesn't need the relatively large struct iomap_iter. Use a plain struct iomap and a dedicated callback for it instead. This duplicates a bit of code in the ext4 and xfs callbacks."</blockquote>
+<p>用 Christian Brauner 的话说：<strong>simple direct I/O 读路径永远只映射单个 extent，完成时也从不会回调进文件系统——所以它不需要那个相对较大的 <code>struct iomap_iter</code>。改用一个普通的 <code>struct iomap</code> 加一个专用回调即可；代价是 ext4 和 XFS 的回调里重复了一点代码。</strong></p>
 <h2>为什么 4K Direct I/O 重要</h2>
 <p><strong>4K 是大多数存储设备的扇区/块大小。</strong> Direct I/O（O_DIRECT）绕过页缓存，直接读写设备。以下场景大量使用 4K Direct I/O：</p>
 <ul><li><strong>数据库</strong>（PostgreSQL、MySQL/InnoDB）：数据页读取</li><li><strong>日志系统</strong>（Kafka、ETL 管道）：顺序读日志段</li><li><strong>虚拟机</strong>（KVM/QEMU raw 镜像）：virtio-blk 后端</li><li><strong>CI 缓存</strong>：构建产物读取</li><li><strong>媒体服务器</strong>：视频流读取（虽然通常是顺序大 I/O，但随机 seek 是 4K）</li></ul>
