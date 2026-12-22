@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Btrfs vs ZFS：RAID56 十年未稳，加密至今缺席 | FreeLAMP.com</title>
+  <meta name="description" content="对照 Btrfs 官方状态页与 man page：RAID56 十二年仍标 unstable、write hole 两条路都堵死；加密在特性表里根本没有这一行；nodatacow 为性能放弃完整性。">
+  <meta name="keywords" content="btrfs, zfs, openzfs, filesystem, raid56, freebsd, linux">
+  <meta name="author" content="FreeLAMP.com">
+  <meta name="date" content="">
+  <link rel="canonical" href="https://freelamp.com/articles/2026-12-22_btrfs-vs-zfs-raid56-encryption-gap/">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+
+  <link rel="alternate" type="application/rss+xml" title="FreeLAMP.com RSS 订阅" href="/rss.xml">
+  <!-- Open Graph：文章页 -->
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Btrfs vs ZFS：RAID56 十年未稳，加密至今缺席">
+  <meta property="og:description" content="对照 Btrfs 官方状态页与 man page：RAID56 十二年仍标 unstable、write hole 两条路都堵死；加密在特性表里根本没有这一行；nodatacow 为性能放弃完整性。">
+  <meta property="og:url" content="https://freelamp.com/articles/2026-12-22_btrfs-vs-zfs-raid56-encryption-gap/">
+  <meta property="og:image" content="https://freelamp.com/tc-promotion-banner-1200x400.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675">
+  <meta property="og:site_name" content="FreeLAMP.com">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="article:published_time" content="">
+  <meta property="article:modified_time" content="">
+  <meta property="article:author" content="FreeLAMP.com">
+  <meta property="article:section" content="btrfs">
+  <meta property="article:tag" content="btrfs">
+  <meta property="article:tag" content="zfs">
+  <meta property="article:tag" content="openzfs">
+  <meta property="article:tag" content="filesystem">
+  <meta property="article:tag" content="raid56">
+  <meta property="article:tag" content="freebsd">
+  <meta property="article:tag" content="linux">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Btrfs vs ZFS：RAID56 十年未稳，加密至今缺席">
+  <meta name="twitter:description" content="对照 Btrfs 官方状态页与 man page：RAID56 十二年仍标 unstable、write hole 两条路都堵死；加密在特性表里根本没有这一行；nodatacow 为性能放弃完整性。">
+  <meta name="twitter:image" content="https://freelamp.com/tc-promotion-banner-1200x400.png">
+  <meta name="twitter:site" content="@LeisureLinux">
+  <meta name="twitter:creator" content="@LeisureLinux">
+
+  <!-- JSON-LD：TechArticle 结构化数据（SEO 核心） -->
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Btrfs vs ZFS：RAID56 十年未稳，加密至今缺席",
+  "description": "Btrfs vs ZFS：RAID56 十年未稳，加密至今缺席  一手核对：Btrfs 官方状态页https://btrfs.readthedocs.io/en/latest/Status.html、btrfs5 man pagehttps://btrfs.readthedocs.io/en/latest/btrfs-man5.html（RAID56 STATUS AND RECOMMENDED ",
+  "datePublished": "",
+  "dateModified": "",
+  "author": {
+    "@type": "Organization",
+    "name": "FreeLAMP.com",
+    "url": "https://freelamp.com/about-freelamp.html"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "FreeLAMP.com",
+    "url": "https://freelamp.com",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://freelamp.com/favicon.ico"
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://freelamp.com/articles/2026-12-22_btrfs-vs-zfs-raid56-encryption-gap/"
+  },
+  "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "proficiencyLevel": "Expert",
+  "inLanguage": "zh-CN",
+  "keywords": "btrfs, zfs, openzfs, filesystem, raid56, freebsd, linux",
+  "about": [
+    "btrfs",
+    "zfs",
+    "openzfs",
+    "filesystem",
+    "raid56"
+  ],
+  "image": [
+    "https://freelamp.com/tc-promotion-banner-1200x400.png"
+  ]
+}
+  </script>
+
+  <!-- JSON-LD：BreadcrumbList 面包屑（由 json.dumps 生成，避免引号破坏） -->
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "FreeLAMP.com",
+      "item": "https://freelamp.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Btrfs vs ZFS：RAID56 十年未稳，加密至今缺席",
+      "item": "https://freelamp.com/articles/2026-12-22_btrfs-vs-zfs-raid56-encryption-gap/"
+    }
+  ]
+}
+  </script>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      background: #F9FAFB; color: #374151; line-height: 1.75;
+    }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 24px; }
+    
+    nav {
+      background: #fff; border-bottom: 1px solid #E5E7EB;
+      padding: 12px 0; position: sticky; top: 0; z-index: 10;
+    }
+    nav .container { display: flex; align-items: center; justify-content: space-between; }
+    nav a { color: #059669; text-decoration: none; font-weight: 600; font-size: 14px; }
+    nav .brand { font-weight: 800; color: #111827; font-size: 15px; text-decoration: none; }
+    
+    .post-header { padding: 48px 0 32px; border-bottom: 1px solid #E5E7EB; margin-bottom: 32px; }
+    .post-date { font-size: 13px; color: #9CA3AF; font-weight: 600; letter-spacing: 1px; margin-bottom: 12px; }
+    .post-title { font-size: 28px; font-weight: 900; color: #111827; line-height: 1.3; letter-spacing: -0.5px; margin-bottom: 16px; }
+    .post-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .post-tags a {
+      background: #ECFDF5; color: #059669; padding: 3px 10px;
+      border-radius: 4px; font-size: 12px; font-weight: 600; text-decoration: none;
+    }
+    .post-tags a:hover { background: #D1FAE5; }
+    
+    .post-content { padding-bottom: 48px; }
+    .post-content h2 {
+      font-size: 22px; font-weight: 800; color: #111827;
+      margin: 40px 0 16px; padding-bottom: 8px;
+      border-bottom: 2px solid #059669;
+    }
+    .post-content h3 {
+      font-size: 17px; font-weight: 700; color: #111827;
+      margin: 28px 0 12px;
+    }
+    .post-content h4 {
+      font-size: 15px; font-weight: 700; color: #374151;
+      margin: 20px 0 10px;
+    }
+    .post-content p { margin-bottom: 16px; font-size: 15px; line-height: 1.9; }
+    .post-content ul, .post-content ol { margin: 0 0 16px 24px; }
+    .post-content li { margin-bottom: 8px; font-size: 15px; line-height: 1.8; }
+    .post-content strong { color: #059669; }
+    .post-content code {
+      background: #F3F4F6; color: #1F2937; padding: 2px 6px;
+      border-radius: 4px; font-size: 13px; font-family: 'SF Mono', Consolas, Monaco, monospace;
+    }
+    .post-content pre {
+      background: #1E293B; color: #E2E8F0; padding: 16px 20px;
+      border-radius: 8px; overflow-x: auto; margin-bottom: 20px;
+      font-size: 13px; line-height: 1.6;
+    }
+    .post-content pre code {
+      background: none; color: inherit; padding: 0; font-size: inherit;
+    }
+    .post-content table {
+      width: 100%; border-collapse: collapse; margin-bottom: 20px;
+      font-size: 13px;
+    }
+    .post-content th {
+      background: #059669; color: #fff; padding: 10px 12px;
+      text-align: left; font-weight: 700;
+    }
+    .post-content td {
+      padding: 8px 12px; border-bottom: 1px solid #E5E7EB;
+    }
+    .post-content tr:nth-child(even) td { background: #F9FAFB; }
+    .post-content blockquote {
+      border-left: 4px solid #059669; background: #ECFDF5;
+      padding: 12px 20px; margin: 0 0 20px; border-radius: 0 8px 8px 0;
+    }
+    .post-content hr { border: none; border-top: 1px solid #E5E7EB; margin: 32px 0; }
+    
+    .buy-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      margin: 8px 0 24px; padding: 16px 20px;
+      background: #FFF7F7; border: 1px solid #FFD9D9; border-radius: 12px;
+    }
+    .buy-card .buy-label { color: #E6373A; font-weight: 600; font-size: 13px; }
+    .buy-card .buy-text { color: #6B7280; font-size: 13px; line-height: 1.6; margin-top: 4px; }
+    .buy-card .buy-btn {
+      flex-shrink: 0; display: inline-block; background: #E6373A; color: #fff;
+      padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: 600;
+      text-decoration: none; white-space: nowrap;
+    }
+    .buy-card .buy-btn:hover { background: #cf2c2f; }
+    .buy-card.buy-card-prod { align-items: stretch; }
+    .buy-prod-img {
+      flex-shrink: 0; display: block; width: 92px; height: 92px;
+      border-radius: 8px; overflow: hidden; border: 1px solid #FFD9D9;
+      background: #fff;
+    }
+    .buy-prod-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .buy-info { flex: 1; min-width: 0; }
+    .buy-card .buy-prod-title {
+      margin-top: 6px; color: #111827; font-size: 13px; font-weight: 600;
+      line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical; overflow: hidden;
+    }
+    @media (max-width: 520px) {
+      .buy-card.buy-card-prod { flex-wrap: wrap; }
+      .buy-card.buy-card-prod .buy-btn { width: 100%; text-align: center; }
+    }
+    .tc-ad { margin: 20px 0 24px; }
+    .tc-ad .tc-ad-label {
+      display: block; text-align: right; font-size: 11px;
+      color: #9CA3AF; line-height: 1; margin-bottom: 3px;
+    }
+    .tc-ad a { display: block; border-radius: 8px; overflow: hidden; }
+    .tc-ad a:hover { opacity: 0.92; }
+    .tc-ad img {
+      width: 100%; height: auto; display: block;
+      border: 1px solid #E5E7EB; border-radius: 8px; background: #fff;
+    }
+    .share-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+      padding: 22px 0 26px; margin-top: 8px;
+      border-top: 1px dashed #E5E7EB;
+    }
+    .share-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 44px; height: 44px; border-radius: 50%;
+      border: none; cursor: pointer; padding: 0;
+      color: #fff; transition: transform .15s ease, box-shadow .15s ease;
+      box-shadow: 0 2px 6px rgba(0,0,0,.14);
+    }
+    .share-btn:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,.20); }
+    .share-btn:active { transform: translateY(-1px); }
+    .share-btn svg { width: 24px; height: 24px; fill: #fff; }
+    .ico-wx { background: #07C160; }
+    .ico-weibo { background: #E6162D; }
+    .ico-x { background: #000; }
+
+    .post-comments {
+      margin-top: 40px; padding: 28px 28px 40px;
+      border: 1px solid #D1FAE5; border-radius: 16px;
+      background: #FFFFFF; box-shadow: 0 4px 24px rgba(5,150,105,0.08);
+    }
+    .comments-head {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 6px;
+    }
+    .comments-head .comments-badge {
+      font-size: 12px; font-weight: 800; color: #fff; background: #059669;
+      padding: 3px 10px; border-radius: 999px; letter-spacing: .5px;
+    }
+    .comments-title {
+      font-size: 20px; font-weight: 900; color: #059669;
+      margin: 0;
+    }
+    .comments-sub {
+      font-size: 13px; color: #6B7280; margin-bottom: 20px;
+      padding-bottom: 16px; border-bottom: 1px solid #E5E7EB;
+    }
+    .giscus { min-height: 320px; }
+
+    footer {
+      text-align: center; padding: 32px 0; color: #9CA3AF;
+      font-size: 13px; border-top: 1px solid #E5E7EB;
+    }
+    footer a { color: #059669; text-decoration: none; }
+  </style>
+  <!-- 百度统计（异步加载，不阻塞渲染） -->
+  <script>
+  var _hmt = _hmt || [];
+  (function() {
+    var hm = document.createElement("script");
+    hm.src = "https://hm.baidu.com/hm.js?aa427f018a2cbb4f12e8b81eda96de51";
+    var s = document.getElementsByTagName("script")[0];
+    s.parentNode.insertBefore(hm, s);
+  })();
+  </script>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a class="brand" href="/">FreeLAMP.com 像风一样自由</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <article itemscope itemtype="https://schema.org/TechArticle">
+      <div class="post-header">
+        <div class="post-date" itemprop="datePublished" content=""></div>
+        <h1 class="post-title" itemprop="headline">Btrfs vs ZFS：RAID56 十年未稳，加密至今缺席</h1>
+        <div class="post-tags"><a itemprop="keywords" href="/tags/btrfs/">btrfs</a><a itemprop="keywords" href="/tags/zfs/">zfs</a><a itemprop="keywords" href="/tags/openzfs/">openzfs</a><a itemprop="keywords" href="/tags/filesystem/">filesystem</a><a itemprop="keywords" href="/tags/raid56/">raid56</a><a itemprop="keywords" href="/tags/freebsd/">freebsd</a><a itemprop="keywords" href="/tags/linux/">linux</a></div>
+        <meta itemprop="author" content="FreeLAMP.com">
+        <meta itemprop="license" content="https://creativecommons.org/licenses/by-sa/4.0/">
+      </div>
+
+      <div class="post-content" itemprop="articleBody">
+<blockquote>一手核对：<a href="https://btrfs.readthedocs.io/en/latest/Status.html" target="_blank" rel="noopener noreferrer">Btrfs 官方状态页</a>、<a href="https://btrfs.readthedocs.io/en/latest/btrfs-man5.html" target="_blank" rel="noopener noreferrer">btrfs(5) man page</a>（RAID56 STATUS AND RECOMMENDED PRACTICES 章节）、<a href="https://github.com/openzfs/zfs/releases" target="_blank" rel="noopener noreferrer">OpenZFS releases</a>（zfs-2.4.5，2026-12-03）、<a href="https://www.freebsd.org/releases/15.0R/announce/" target="_blank" rel="noopener noreferrer">FreeBSD 15.0-RELEASE 公告</a>。对照 <a href="https://vivianvoss.net/blog/zfs-btrfs" target="_blank" rel="noopener noreferrer">Vivian Voss《Btrfs vs ZFS: The Quiet War Inside Every Linux Server》</a>（2026-12-18）。</blockquote>
+    <!-- 腾讯云 CPS 推广横幅 -->
+    <div class="tc-ad">
+      <span class="tc-ad-label">推广</span>
+      <a href="https://curl.qcloud.com/P0rebqgV" target="_blank" rel="nofollow noopener sponsored" title="【腾讯云】2核2G4M 服务器新客99元/年起">
+        <img src="https://freelamp.com/tc-promotion-banner-1200x400.png" alt="【腾讯云】2核2G4M 服务器新客99元/年起" loading="lazy" decoding="async">
+      </a>
+    </div>
+
+<p>「Btrfs 还是 ZFS」这个问题被问了十几年，答案一直没变：<strong>看你需不需要那两样东西——RAID5/6 和原生加密。</strong></p>
+<p>这两样恰好是 Btrfs 的短板，而且<strong>不是「还没做完」，是官方文档自己承认的状态</strong>。下面逐条核对。</p>
+<h2>一、RAID56：十二年，状态还是 unstable</h2>
+<h3>官方怎么说</h3>
+<p>Btrfs 官方状态页（<code>btrfs.readthedocs.io/en/latest/Status.html</code>）里有一张特性表，每一行标着 stable / mostly OK / unstable。<strong>RAID56 那一行写的是 <code>unstable</code></strong>，旁边还有一句：不要在生产环境用。</p>
+<p><code>btrfs(5)</code> man page 说得更具体：</p>
+<p>man page 把话说得很重：<strong>RAID56 提供跨多个设备的条带与校验，和传统 RAID5/6 一样；但存在一些实现与设计上的缺陷，使它在某些边角情况下不可靠——该特性不应在生产环境使用，只应用于评估或测试。</strong></p>
+<p>同一页还补了一句：<strong>RAID56 的元数据断电安全性不是 100%。</strong></p>
+<h3>时间线：十二年</h3>
+<ul><li><strong>2007 年</strong>：Chris Mason 开始写 Btrfs——因为 ZFS 的 CDDL 许可证和内核的 GPLv2 不兼容</li><li><strong>2014 年 3 月</strong>：Josef Bacik 把 RAID5/6 支持合并进主线（commit <code>98f4a1fbc</code>）</li><li><strong>2026 年</strong>：状态页仍标 <code>unstable</code></li></ul>
+<p><strong>十二年。</strong> 而且 man page 里那句「实现与设计上的缺陷」——是<strong>设计</strong>层面的，不是等着修 bug 就能解决的。</p>
+<h3>write hole：没有解</h3>
+<p>man page 的「Missing/incomplete support」章节列了 write hole 问题：</p>
+<p>man page 的「Missing/incomplete support」章节列了 write hole 问题：<strong>非正常关机可能让一个部分写入的条带处于这样一种状态——一些条带范围和数据校验来自旧的写入，另一些来自新的。哪些是哪些，没有被记录。Write journal 没有实现。</strong></p>
+<p><strong>两条出路都被堵死了：</strong></p>
+<ol><li><strong>实现 write journal</strong> —— 没做</li><li><strong>改成全条带读改写</strong>（保证整个条带一起写）—— man page 说试过，<strong>性能太差，不能用</strong></li></ol>
+<p>所以这不是「还没排上日程」，是<strong>已知的两难，且两条路都不通</strong>。</p>
+<h3>元数据：官方直接禁止用 raid5/6</h3>
+<p>man page 里有一句加粗的禁令：</p>
+<p>man page 里有一句加粗的禁令：<strong>不要对元数据使用 raid5 或 raid6，分别改用 raid1 或 raid1c3。</strong></p>
+<p>理由也给了：替代 profile 提供同样的「抗 1–2 块盘失效」保证，某些方面甚至更好——恢复时只需访问剩下的第一/第二份副本，而条带 profile（类似 raid0）需要所有设备随时在线。</p>
+<p><strong>空间消耗也不同：</strong> N 个设备上，raid5 的每 1 GiB chunk 在每个设备都预留 1 GiB；raid1 则是每 1 GiB chunk 存在 2 个设备上。<strong>所以元数据用 raid1 反而更省、更好转换。</strong></p>
+<h3>还有两个坑</h3>
+<p><strong>空间报告不准：</strong> man page 明确写，当 RAID56 与不同的 raid profile 在同一个文件系统里时，<code>df</code>、<code>btrfs filesystem df</code>、<code>btrfs filesystem usage</code> <strong>报的数字是错的</strong>。只有每种块组类型只有一个 profile（比如数据全用 RAID5）时才准确。</p>
+<p><strong>scrub 会拖慢所有设备：</strong> 一旦在 RAID56 文件系统上启动 scrub，它会在<strong>所有设备</strong>上跑，显著拖慢性能。<strong>官方给的变通办法是：逐个设备分别启动。</strong> 而且由此产生的 device stats 可能与实际状态不符，某些错误会被重复报告。</p>
+<h2>二、加密：不是「没做完」，是根本没立项</h2>
+<h3>状态页里没有这一行</h3>
+<p>Btrfs 官方状态页那张特性表里，有 <code>RAID56</code>、<code>QUOTAS/QGROUPS</code>、<code>DEVICE REPLACE</code>、<code>ZONED MODE</code>……</p>
+<p><strong>但没有 Encryption。</strong></p>
+<p>这个区别很重要：</p>
+<ul><li>「mostly OK」= 做了但有小问题</li><li>「unstable」= 做了但不能用</li><li><strong>没有这一行 = 从未进入特性列表</strong></li></ul>
+<h3>ZFS 那边有什么</h3>
+<p>OpenZFS 2.4.0（2025-12-18 发布）的 release notes 里有两条与加密相关：</p>
+<ul><li><strong>用 AVX2 加速 AES-GCM</strong>，改善加密性能</li><li><strong>新增 <code>send:encrypted</code> 权限</strong>——允许用户发送加密数据集的副本而不必拥有密钥本身</li></ul>
+<p>FreeBSD 15.0-RELEASE（2025-12-02）把 OpenZFS 升级到 2.4.0-rc4，并且 <code>adduser(8)</code> 现在会为新用户家目录创建 ZFS 数据集，<strong>支持 ZFS 加密</strong>。</p>
+<h3>但 FreeBSD 有个坑</h3>
+<p>OpenZFS on FreeBSD 的官方文档里有一句警告：</p>
+<p>OpenZFS on FreeBSD 的官方文档里有一句警告：<strong>FreeBSD 的引导加载程序不允许从启用了加密的 root pool 引导——即使该加密并未使用</strong>。所以不要在用于启动的池上尝试加密。</p>
+<p><strong>「即使未使用」也不行。</strong> 这条在选型时很容易踩。</p>
+<h3>Btrfs 用户怎么办</h3>
+<p>社区的做法是<strong>外挂</strong>：LUKS（块层）或 fscrypt（目录级）。</p>
+<p>代价是：<strong>快照和发送跨越不了加密边界</strong>。你不能把一个加密的 Btrfs 子卷 send 到另一台机器再解密——因为 send 流里没有密钥管理。ZFS 的原生加密是数据集级的，<code>zfs send -w</code> 可以带密钥一起走。</p>
+<h2>三、NODATASUM：为性能放弃完整性</h2>
+<p>这条不是「缺陷」，是<strong>有意识的取舍</strong>，但用错了会出事。</p>
+<h3>man page 的原文</h3>
+<p><code>btrfs(5)</code> 里 <code>datacow, nodatacow (default: on)</code> 这一条：</p>
+<p><code>btrfs(5)</code> 里 <code>datacow, nodatacow (default: on)</code> 这一条说：<strong>nodatacow 隐含 nodatasum，并关闭压缩。在 nodatacow 下创建的所有文件也会设置 NOCOW 文件属性。</strong></p>
+<p>以及：</p>
+<p>以及：<strong>就地更新能提升频繁覆写工作负载的性能，代价是写入被中断时——系统崩溃、设备故障——可能出现部分写入。</strong></p>
+<h3>为什么 libvirt 要这么配</h3>
+<p>libvirt 的镜像目录必须设成 NODATASUM/NOCOW，原因是 <strong>qemu 需要 O_DIRECT</strong>。而 COW + 校验和与 O_DIRECT 冲突。</p>
+<p>所以这是<strong>被迫的取舍</strong>：为了虚拟机磁盘能正常跑，放弃数据完整性校验。</p>
+<h3>顺带一个限制</h3>
+<p><code>nodatacow</code>、<code>nodatasum</code>、<code>compress</code> <strong>不能用挂载选项按子卷设置</strong>——Administration 文档说，这些选项只在第一个挂载的子卷上生效，因为「在 Linux VFS 框架内正确实现被证明很困难」。要按文件/目录设，得用 <code>chattr +C</code>。</p>
+<h2>四、许可证分裂：一切的开始</h2>
+<p>回到 2007 年。</p>
+<p><strong>ZFS 是 CDDL 许可证，内核是 GPLv2——两者不兼容。</strong> Sun 的 ZFS 代码无法进入 Linux 内核。</p>
+<p>于是 Chris Mason 另起炉灶写 Btrfs，用 GPLv2。</p>
+<p><strong>这个决定定义了后来十九年的一切：</strong></p>
+<ul><li>Btrfs 必须从零实现 ZFS 已有的东西（CoW、校验和、快照、池管理）</li><li><strong>不能直接抄</strong>——即使想借鉴，代码许可证也不允许</li><li>结果就是：<strong>ZFS 领先了将近二十年</strong>，而 Btrfs 在追</li></ul>
+<p>到今天，两者仍是<strong>两个代码库、两套用户态工具</strong>：<code>zfs</code>/<code>zpool</code> vs <code>btrfs-progs</code>。快照语法不同、发送格式不同、池管理命令不同。<strong>没有任何一方能无缝迁移到另一方。</strong></p>
+<h2>五、FreeBSD 上 ZFS 是「基座」，不是「选项」</h2>
+<p>这一条容易被忽略。</p>
+<p>OpenZFS on FreeBSD 的文档写得很清楚：</p>
+<p>OpenZFS on FreeBSD 的文档写得很清楚：<strong>FreeBSD 基系统自带 ZFS，从 FreeBSD 13.0 起——目前是 14.x 和 15.x stable、16.0-CURRENT。</strong></p>
+<p><strong>ZFS 在 FreeBSD 里是操作系统的一部分，不是第三方包。</strong></p>
+<p>对比一下 Linux：OpenZFS 在 Linux 上是<strong>外部模块</strong>，每个内核版本都要重新编译适配。OpenZFS 2.4.5（2026-12-03）的支持平台写的是「Linux: compatible with 4.18 – 7.3 kernels」——<strong>内核升到 7.4 就不在支持列表里了</strong>，得等 OpenZFS 跟进。</p>
+<p>FreeBSD 没这个问题：ZFS 和内核一起发布、一起测试。</p>
+<h2>六、Btrfs 不是不能用：它的强项</h2>
+<p>说完短板，得说清楚 Btrfs <strong>适合什么</strong>。</p>
+<p>官方状态页里标 <code>mostly OK</code> 或 <code>stable</code> 的包括：</p>
+<ul><li><strong>QUOTAS/QGROUPS</strong>（mostly OK）——ZFS 直到 2.4.0 才加了默认用户/组/项目配额</li><li><strong>DEVICE REPLACE</strong>（mostly OK）</li><li><strong>ZONED MODE</strong>（mostly OK）</li><li><strong>SEND/RECEIVE、子卷快照</strong></li></ul>
+<p><strong>Btrfs 的真实优势场景：</strong></p>
+<table><thead><tr><th>场景</th><th>为什么选 Btrfs</th></tr></thead><tbody><tr><td>单盘 + 快照</td><td>内核原生，零依赖，<code>snapper</code> 一套搞定</td></tr><tr><td>raid1 / raid10</td><td>稳定，且元数据用 raid1 比 raid5 更省空间</td></tr><tr><td>发行版默认根文件系统</td><td>openSUSE/SUSE 的默认选择，工具链完整</td></tr><tr><td>需要与内核一起升级</td><td>不用等外部模块适配新内核</td></tr></tbody></table>
+<p><strong>Btrfs 的真实短板场景：</strong></p>
+<table><thead><tr><th>需求</th><th>该选谁</th></tr></thead><tbody><tr><td>RAID5/6 大容量池</td><td><strong>ZFS</strong>（Btrfs 的 RAID56 十二年 unstable）</td></tr><tr><td>原生数据集加密 + 带密钥发送</td><td><strong>ZFS</strong>（Btrfs 只能外挂 LUKS/fscrypt）</td></tr><tr><td>跨平台数据迁移</td><td><strong>ZFS</strong>（FreeBSD/Illumos/Linux/macOS 都有）</td></tr><tr><td>成熟的重复数据删除</td><td><strong>ZFS</strong>（Btrfs 至今没有）</td></tr></tbody></table>
+<h2>七、我该做什么</h2>
+<p><strong>一句话决策：</strong></p>
+<blockquote><strong>需要 RAID5/6 或原生加密 → ZFS。单盘或 raid1 + 快照 → Btrfs 完全够用，而且更省心。</strong></blockquote>
+<p><strong>检查你的 Btrfs 有没有踩雷：</strong></p>
+<pre><code class="bash"># 看文件系统用了什么 profile
+sudo btrfs filesystem usage /
+
+# 如果看到 data=raid5 或 metadata=raid5/6 —— 生产环境请迁移
+# 官方建议：元数据用 raid1，数据别用 raid56
+
+# 看是否开了 nodatacow（libvirt 目录常见）
+lsattr -d /var/lib/libvirt/images</code></pre>
+<p><strong>如果已经在用 Btrfs RAID56：</strong></p>
+<ol><li><strong>先备份</strong>——write hole 意味着非正常关机可能丢数据</li><li>元数据换成 <code>raid1</code>：<code>btrfs balance start -mconvert=raid1 /</code></li><li>数据尽量迁到 <code>raid1</code>/<code>raid10</code>，或整体换 ZFS</li></ol>
+<p><strong>如果在 FreeBSD 上考虑 ZFS 加密：</strong></p>
+<pre><code class="bash"># ⚠️ 不要在启动池上开加密——boot loader 不允许
+zfs create -o encryption=on -o keylocation=prompt -o keyformat=passphrase \
+  tank/data     # ✅ 数据池可以
+# tank（root pool）❌ 不行，即使加密未启用</code></pre>
+<h2>参考</h2>
+<ul><li><a href="https://btrfs.readthedocs.io/en/latest/Status.html" target="_blank" rel="noopener noreferrer">Btrfs 官方状态页</a>（特性稳定性表）</li><li><a href="https://btrfs.readthedocs.io/en/latest/btrfs-man5.html" target="_blank" rel="noopener noreferrer">btrfs(5) man page — RAID56 STATUS AND RECOMMENDED PRACTICES</a></li><li><a href="https://btrfs.readthedocs.io/en/latest/Administration.html" target="_blank" rel="noopener noreferrer">Btrfs Administration 文档 — nodatacow / nodatasum 挂载选项</a></li><li><a href="https://github.com/openzfs/zfs/releases" target="_blank" rel="noopener noreferrer">OpenZFS releases（zfs-2.4.5，2026-12-03）</a></li><li><a href="https://github.com/openzfs/zfs/releases/tag/zfs-2.4.0" target="_blank" rel="noopener noreferrer">OpenZFS 2.4.0 release notes</a>（AVX2 AES-GCM、<code>send:encrypted</code>）</li><li><a href="https://www.freebsd.org/releases/15.0R/announce/" target="_blank" rel="noopener noreferrer">FreeBSD 15.0-RELEASE 公告</a>（OpenZFS 升级到 2.4.0-rc4）</li><li><a href="https://openzfs.github.io/openzfs-docs/Getting%20Started/FreeBSD.html" target="_blank" rel="noopener noreferrer">OpenZFS on FreeBSD 文档</a>（boot loader 加密限制）</li><li><a href="https://vivianvoss.net/blog/zfs-btrfs" target="_blank" rel="noopener noreferrer">Vivian Voss《Btrfs vs ZFS: The Quiet War Inside Every Linux Server》</a>（2026-12-18）</li></ul>
+    <aside class="cross-ref" style="margin:40px 0 8px;padding:18px 20px;border:1px solid var(--border,#e5e7eb);border-radius:10px;background:var(--bg-soft,#fafafa);font-size:14px;line-height:1.9;color:var(--text-muted,#555);">
+      <p style="margin:0 0 6px;font-weight:600;color:var(--text,#222);">📌 本文同步发布于</p>
+      <p style="margin:0;">微信公众号 <strong>LeisureLinux</strong> ｜ B站视频频道 <a href="https://space.bilibili.com/517298151" target="_blank" rel="noopener">LeisureLinux</a> （图文深度版与视频版同步更新）</p>
+    </aside>
+
+      </div>
+    </article>
+
+    <!-- 京东购买卡片（CPS 推广，带商品图） -->
+    <div class="buy-card buy-card-prod">
+      <a class="buy-prod-img" href="https://u.jd.com/4DxNxMi" target="_blank" rel="nofollow noopener sponsored" aria-hidden="true" tabindex="-1"><img src="https://freelamp.com/jd-aohan-xiaomi.jpg" alt="农合天下 内蒙古赤峰敖汉黄小米 五谷杂粮 5斤" loading="lazy" decoding="async"></a>
+      <div class="buy-info">
+        <span class="buy-label">支持作者</span>
+        <div class="buy-text">本文有帮助？可看看下方这款相关商品，通过京东下单给作者一点小支持。</div>
+        <div class="buy-prod-title">农合天下 内蒙古赤峰敖汉黄小米 五谷杂粮 5斤</div>
+      </div>
+      <a class="buy-btn" href="https://u.jd.com/4DxNxMi" target="_blank" rel="nofollow noopener sponsored">京东购买 ↗</a>
+    </div>
+
+
+    <!-- 社交媒体分享栏：文章结尾、评论区上方（品牌小图标） -->
+    <div class="share-bar">
+      <button type="button" class="share-btn ico-wx" onclick="shareWechat()" title="微信扫码分享" aria-label="分享到微信">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .718-.098 11.223 11.223 0 0 0 2.836.379c.276 0 .543-.027.811-.05-.03-.21-.049-.424-.049-.642 0-3.893 3.567-7.05 7.964-7.05.158 0 .313.012.469.02C17.367 5.119 13.484 2.188 8.691 2.188zm-2.51 4.925c.653 0 1.182.523 1.182 1.168 0 .645-.529 1.168-1.182 1.168-.653 0-1.182-.523-1.182-1.168 0-.645.529-1.168 1.182-1.168zm5.925 0c.653 0 1.182.523 1.182 1.168 0 .645-.529 1.168-1.182 1.168-.653 0-1.182-.523-1.182-1.168 0-.645.529-1.168 1.182-1.168zM20.985 12.242c0 3.542-3.319 6.414-7.414 6.414-.72 0-1.416-.09-2.064-.256a.63.63 0 0 0-.524.07l-1.386.81a.28.28 0 0 1-.122.04.215.215 0 0 1-.212-.215c0-.052.021-.104.035-.154l.285-1.079a.43.43 0 0 0-.156-.485C8.082 16.811 7.1 15.548 7.1 14.057c0-3.542 3.319-6.414 7.414-6.414 4.095 0 6.471 2.872 6.471 6.414zm-2.894-.646c-.476 0-.862-.382-.862-.852 0-.47.386-.852.862-.852.476 0 .862.382.862.852 0 .47-.386.852-.862.852zm-3.517 0c-.476 0-.862-.382-.862-.852 0-.47.386-.852.862-.852.476 0 .862.382.862.852 0 .47-.386.852-.862.852z"/></svg>
+      </button>
+      <button type="button" class="share-btn ico-weibo" onclick="openShare('https://service.weibo.com/share/share.php?url='+encodeURIComponent(SHARE.url)+'&title='+encodeURIComponent(SHARE.title))" title="分享到微博" aria-label="分享到微博">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M10.996 1.885c-4.944.047-9.071 3.731-9.993 8.484-.984 5.069 3.143 9.193 8.787 9.193 4.832 0 8.752-3.375 9.755-7.884.505-2.274.05-4.487-1.537-6.033-1.37-1.336-3.36-1.947-5.506-1.761h-1.506zM9.173 16.142c-3.227.013-5.84-1.826-5.84-4.107 0-2.281 2.614-4.119 5.84-4.107 3.227.011 5.84 1.849 5.84 4.13 0 2.281-2.613 4.071-5.84 4.084zm0-1.554c2.42.011 4.38-1.14 4.38-2.546 0-1.406-1.96-2.548-4.38-2.548-2.42 0-4.38 1.142-4.38 2.548 0 1.406 1.96 2.535 4.38 2.546zm0-3.826c1.091 0 1.975.573 1.975 1.28s-.884 1.28-1.975 1.28-1.975-.573-1.975-1.28.884-1.28 1.975-1.28zm4.631-5.902c-1.396-.527-1.093-2.264.411-2.348 1.504-.084 2.331 1.546.913 2.213-.354.166-.763.225-1.324.135zm-1.324 1.544c2.279.15 3.536 1.782 2.829 3.549-.707 1.768-3.195 2.484-5.475 2.335-2.279-.15-3.536-1.782-2.829-3.549.708-1.768 3.196-2.484 5.475-2.335zM14.972 3.394c.694.055 1.224.223 1.59.504.366.28.502.651.407 1.112-.095.461-.489.648-.783.701-.295.054-.747-.014-1.356-.203-.609-.188-.799-.642-.569-1.361.23-.72.447-1.065.711-1.002zm-3.977.238c-2.273.022-4.576 1.112-6.205 2.827-1.319 1.388-2.102 3.085-2.178 4.88-.077 1.795.585 3.617 1.738 5.124 1.153 1.506 2.841 2.511 4.709 2.858 1.868.348 3.876-.042 5.533-1.065 1.656-1.022 2.884-2.559 3.421-4.369.537-1.81.417-3.791-.211-5.344-.629-1.554-1.846-2.832-3.476-3.602-1.233-.583-2.549-.847-3.834-.841z"/></svg>
+      </button>
+      <button type="button" class="share-btn ico-x" onclick="openShare('https://twitter.com/intent/tweet?text='+encodeURIComponent(SHARE.title+' '+SHARE.url))" title="分享到 X" aria-label="分享到 X">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
+      </button>
+    </div>
+
+    <!-- giscus 点评（GitHub Discussions 驱动） -->
+    <section class="post-comments" id="comments">
+      <div class="comments-head">
+        <h2 class="comments-title">点评与讨论</h2>
+        <span class="comments-badge">GITHUB 账号登录</span>
+      </div>
+      <p class="comments-sub">有疑问、有补充、有不同看法？欢迎留下你的点评，一起把技术聊透。👇</p>
+      <div class="giscus" id="giscus">
+        <script src="https://giscus.app/client.js"
+          data-repo="LeisureLinux/lore"
+          data-repo-id="R_kgDOTpxbbg"
+          data-category="General"
+          data-category-id="DIC_kwDOTpxbbs4DCp0C"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+        </script>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+
+      <!-- 腾讯云 WorkBuddy CPS footer 推广条 -->
+      <div style="max-width:640px;margin:0 auto 22px;padding:12px 16px;border:1px solid #E5E7EB;border-radius:12px;background:#F9FAFB;display:flex;align-items:center;gap:12px;">
+        <a href="https://cloud.tencent.com/act/cps/redirect?redirect=6871&amp;cps_key=67b706032429841cde38a5f27b3aca89&amp;from=console&amp;cps_promotion_id=103055" target="_blank" rel="nofollow noopener sponsored" aria-hidden="true" tabindex="-1"><img src="https://freelamp.com/workbuddy-logo.jpg" alt="" loading="lazy" decoding="async" style="width:44px;height:44px;border-radius:10px;object-fit:cover;flex-shrink:0;"></a>
+        <a href="https://cloud.tencent.com/act/cps/redirect?redirect=6871&amp;cps_key=67b706032429841cde38a5f27b3aca89&amp;from=console&amp;cps_promotion_id=103055" target="_blank" rel="nofollow noopener sponsored" title="【腾讯云】WorkBuddy 全场景 AI 办公工作台，团队旗舰版低至198元/月" style="flex:1;min-width:0;color:#374151;text-decoration:none;font-size:13px;font-weight:600;line-height:1.55;text-align:left;">【腾讯云】WorkBuddy 全场景 AI 办公工作台，团队旗舰版低至198元/月</a>
+        <a href="https://cloud.tencent.com/act/cps/redirect?redirect=6871&amp;cps_key=67b706032429841cde38a5f27b3aca89&amp;from=console&amp;cps_promotion_id=103055" target="_blank" rel="nofollow noopener sponsored" style="flex-shrink:0;padding:6px 14px;border-radius:999px;background:#059669;color:#fff;font-size:12px;font-weight:600;text-decoration:none;">了解详情 ↗</a>
+      </div>
+
+      <p>© 2026 LeisureLinux · <a href="https://github.com/LeisureLinux/lore">GitHub</a> · <a href="/about-freelamp.html">关于 FreeLAMP</a> · <a href="/rss.xml">RSS 订阅</a> · <a href="/leisurelinux.html">LeisureLinux</a></p>
+      <p style="margin-top: 8px; font-size: 12px;">本文以 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> 协议开源</p>
+      <!-- 备案号占位:ICP 备案已按要求移除;需要时在此处加回 <p class="beian">…</p>
+      公安备案号待补充:把下方链接里的 recordcode 与文案替换成实际值
+      <a href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=待补充" target="_blank" rel="nofollow" style="margin-left: 12px;">沪公网安备 待补充号</a>
+      -->
+    </div>
+  </footer>
+
+  <script>
+    var SHARE = {
+      url: "https://freelamp.com/articles/2026-12-22_btrfs-vs-zfs-raid56-encryption-gap/",
+      title: "Btrfs vs ZFS\uff1aRAID56 \u5341\u5e74\u672a\u7a33\uff0c\u52a0\u5bc6\u81f3\u4eca\u7f3a\u5e2d"
+    };
+    function openShare(u) { window.open(u, '_blank', 'noopener,width=680,height=560'); }
+    function shareWechat() { window.open('https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=10&data=' + encodeURIComponent(SHARE.url), 'wechat_qr', 'width=380,height=420,noopener'); }
+  </script>
+</body>
+</html>
