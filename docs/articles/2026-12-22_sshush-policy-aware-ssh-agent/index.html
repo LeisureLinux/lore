@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SSHush：会问人的 SSH agent，边界只有一半是硬的 | FreeLAMP.com</title>
+  <meta name="description" content="SSHush 是 macOS 26 的 policy-aware SSH agent：每会话一次 Touch ID，显示调用者/进程链/宿主机密钥/仓库；硬边界是 session-bind 宿主机钉死，软边界是进程链推断。">
+  <meta name="keywords" content="sshush, ssh-agent, security, macos, secure-enclave, post-quantum, touch-id, ai-agent">
+  <meta name="author" content="FreeLAMP.com">
+  <meta name="date" content="">
+  <link rel="canonical" href="https://freelamp.com/articles/2026-12-22_sshush-policy-aware-ssh-agent/">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+
+  <link rel="alternate" type="application/rss+xml" title="FreeLAMP.com RSS 订阅" href="/rss.xml">
+  <!-- Open Graph：文章页 -->
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="SSHush：会问人的 SSH agent，边界只有一半是硬的">
+  <meta property="og:description" content="SSHush 是 macOS 26 的 policy-aware SSH agent：每会话一次 Touch ID，显示调用者/进程链/宿主机密钥/仓库；硬边界是 session-bind 宿主机钉死，软边界是进程链推断。">
+  <meta property="og:url" content="https://freelamp.com/articles/2026-12-22_sshush-policy-aware-ssh-agent/">
+  <meta property="og:image" content="https://freelamp.com/tc-promotion-banner-1200x400.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675">
+  <meta property="og:site_name" content="FreeLAMP.com">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="article:published_time" content="">
+  <meta property="article:modified_time" content="">
+  <meta property="article:author" content="FreeLAMP.com">
+  <meta property="article:section" content="sshush">
+  <meta property="article:tag" content="sshush">
+  <meta property="article:tag" content="ssh-agent">
+  <meta property="article:tag" content="security">
+  <meta property="article:tag" content="macos">
+  <meta property="article:tag" content="secure-enclave">
+  <meta property="article:tag" content="post-quantum">
+  <meta property="article:tag" content="touch-id">
+  <meta property="article:tag" content="ai-agent">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SSHush：会问人的 SSH agent，边界只有一半是硬的">
+  <meta name="twitter:description" content="SSHush 是 macOS 26 的 policy-aware SSH agent：每会话一次 Touch ID，显示调用者/进程链/宿主机密钥/仓库；硬边界是 session-bind 宿主机钉死，软边界是进程链推断。">
+  <meta name="twitter:image" content="https://freelamp.com/tc-promotion-banner-1200x400.png">
+  <meta name="twitter:site" content="@LeisureLinux">
+  <meta name="twitter:creator" content="@LeisureLinux">
+
+  <!-- JSON-LD：TechArticle 结构化数据（SEO 核心） -->
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "SSHush：会问人的 SSH agent，边界只有一半是硬的",
+  "description": "SSHush：会问人的 SSH agent，边界只有一半是硬的  原文：SSHush – a policy-aware SSH agenthttps://sshu.sh/（sshu.sh，2026-12-19）。一手核对 GitHub 仓库https://github.com/theoephraim/sshush、设计文档 ssh-agent-design.mdhttps://github.com",
+  "datePublished": "",
+  "dateModified": "",
+  "author": {
+    "@type": "Organization",
+    "name": "FreeLAMP.com",
+    "url": "https://freelamp.com/about-freelamp.html"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "FreeLAMP.com",
+    "url": "https://freelamp.com",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://freelamp.com/favicon.ico"
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://freelamp.com/articles/2026-12-22_sshush-policy-aware-ssh-agent/"
+  },
+  "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "proficiencyLevel": "Expert",
+  "inLanguage": "zh-CN",
+  "keywords": "sshush, ssh-agent, security, macos, secure-enclave, post-quantum, touch-id, ai-agent",
+  "about": [
+    "sshush",
+    "ssh-agent",
+    "security",
+    "macos",
+    "secure-enclave"
+  ],
+  "image": [
+    "https://freelamp.com/tc-promotion-banner-1200x400.png"
+  ]
+}
+  </script>
+
+  <!-- JSON-LD：BreadcrumbList 面包屑（由 json.dumps 生成，避免引号破坏） -->
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "FreeLAMP.com",
+      "item": "https://freelamp.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "SSHush：会问人的 SSH agent，边界只有一半是硬的",
+      "item": "https://freelamp.com/articles/2026-12-22_sshush-policy-aware-ssh-agent/"
+    }
+  ]
+}
+  </script>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      background: #F9FAFB; color: #374151; line-height: 1.75;
+    }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 24px; }
+    
+    nav {
+      background: #fff; border-bottom: 1px solid #E5E7EB;
+      padding: 12px 0; position: sticky; top: 0; z-index: 10;
+    }
+    nav .container { display: flex; align-items: center; justify-content: space-between; }
+    nav a { color: #059669; text-decoration: none; font-weight: 600; font-size: 14px; }
+    nav .brand { font-weight: 800; color: #111827; font-size: 15px; text-decoration: none; }
+    
+    .post-header { padding: 48px 0 32px; border-bottom: 1px solid #E5E7EB; margin-bottom: 32px; }
+    .post-date { font-size: 13px; color: #9CA3AF; font-weight: 600; letter-spacing: 1px; margin-bottom: 12px; }
+    .post-title { font-size: 28px; font-weight: 900; color: #111827; line-height: 1.3; letter-spacing: -0.5px; margin-bottom: 16px; }
+    .post-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .post-tags a {
+      background: #ECFDF5; color: #059669; padding: 3px 10px;
+      border-radius: 4px; font-size: 12px; font-weight: 600; text-decoration: none;
+    }
+    .post-tags a:hover { background: #D1FAE5; }
+    
+    .post-content { padding-bottom: 48px; }
+    .post-content h2 {
+      font-size: 22px; font-weight: 800; color: #111827;
+      margin: 40px 0 16px; padding-bottom: 8px;
+      border-bottom: 2px solid #059669;
+    }
+    .post-content h3 {
+      font-size: 17px; font-weight: 700; color: #111827;
+      margin: 28px 0 12px;
+    }
+    .post-content h4 {
+      font-size: 15px; font-weight: 700; color: #374151;
+      margin: 20px 0 10px;
+    }
+    .post-content p { margin-bottom: 16px; font-size: 15px; line-height: 1.9; }
+    .post-content ul, .post-content ol { margin: 0 0 16px 24px; }
+    .post-content li { margin-bottom: 8px; font-size: 15px; line-height: 1.8; }
+    .post-content strong { color: #059669; }
+    .post-content code {
+      background: #F3F4F6; color: #1F2937; padding: 2px 6px;
+      border-radius: 4px; font-size: 13px; font-family: 'SF Mono', Consolas, Monaco, monospace;
+    }
+    .post-content pre {
+      background: #1E293B; color: #E2E8F0; padding: 16px 20px;
+      border-radius: 8px; overflow-x: auto; margin-bottom: 20px;
+      font-size: 13px; line-height: 1.6;
+    }
+    .post-content pre code {
+      background: none; color: inherit; padding: 0; font-size: inherit;
+    }
+    .post-content table {
+      width: 100%; border-collapse: collapse; margin-bottom: 20px;
+      font-size: 13px;
+    }
+    .post-content th {
+      background: #059669; color: #fff; padding: 10px 12px;
+      text-align: left; font-weight: 700;
+    }
+    .post-content td {
+      padding: 8px 12px; border-bottom: 1px solid #E5E7EB;
+    }
+    .post-content tr:nth-child(even) td { background: #F9FAFB; }
+    .post-content blockquote {
+      border-left: 4px solid #059669; background: #ECFDF5;
+      padding: 12px 20px; margin: 0 0 20px; border-radius: 0 8px 8px 0;
+    }
+    .post-content hr { border: none; border-top: 1px solid #E5E7EB; margin: 32px 0; }
+    
+    .buy-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      margin: 8px 0 24px; padding: 16px 20px;
+      background: #FFF7F7; border: 1px solid #FFD9D9; border-radius: 12px;
+    }
+    .buy-card .buy-label { color: #E6373A; font-weight: 600; font-size: 13px; }
+    .buy-card .buy-text { color: #6B7280; font-size: 13px; line-height: 1.6; margin-top: 4px; }
+    .buy-card .buy-btn {
+      flex-shrink: 0; display: inline-block; background: #E6373A; color: #fff;
+      padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: 600;
+      text-decoration: none; white-space: nowrap;
+    }
+    .buy-card .buy-btn:hover { background: #cf2c2f; }
+    .buy-card.buy-card-prod { align-items: stretch; }
+    .buy-prod-img {
+      flex-shrink: 0; display: block; width: 92px; height: 92px;
+      border-radius: 8px; overflow: hidden; border: 1px solid #FFD9D9;
+      background: #fff;
+    }
+    .buy-prod-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .buy-info { flex: 1; min-width: 0; }
+    .buy-card .buy-prod-title {
+      margin-top: 6px; color: #111827; font-size: 13px; font-weight: 600;
+      line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical; overflow: hidden;
+    }
+    @media (max-width: 520px) {
+      .buy-card.buy-card-prod { flex-wrap: wrap; }
+      .buy-card.buy-card-prod .buy-btn { width: 100%; text-align: center; }
+    }
+    .tc-ad { margin: 20px 0 24px; }
+    .tc-ad .tc-ad-label {
+      display: block; text-align: right; font-size: 11px;
+      color: #9CA3AF; line-height: 1; margin-bottom: 3px;
+    }
+    .tc-ad a { display: block; border-radius: 8px; overflow: hidden; }
+    .tc-ad a:hover { opacity: 0.92; }
+    .tc-ad img {
+      width: 100%; height: auto; display: block;
+      border: 1px solid #E5E7EB; border-radius: 8px; background: #fff;
+    }
+    .share-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+      padding: 22px 0 26px; margin-top: 8px;
+      border-top: 1px dashed #E5E7EB;
+    }
+    .share-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 44px; height: 44px; border-radius: 50%;
+      border: none; cursor: pointer; padding: 0;
+      color: #fff; transition: transform .15s ease, box-shadow .15s ease;
+      box-shadow: 0 2px 6px rgba(0,0,0,.14);
+    }
+    .share-btn:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,.20); }
+    .share-btn:active { transform: translateY(-1px); }
+    .share-btn svg { width: 24px; height: 24px; fill: #fff; }
+    .ico-wx { background: #07C160; }
+    .ico-weibo { background: #E6162D; }
+    .ico-x { background: #000; }
+
+    .post-comments {
+      margin-top: 40px; padding: 28px 28px 40px;
+      border: 1px solid #D1FAE5; border-radius: 16px;
+      background: #FFFFFF; box-shadow: 0 4px 24px rgba(5,150,105,0.08);
+    }
+    .comments-head {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 6px;
+    }
+    .comments-head .comments-badge {
+      font-size: 12px; font-weight: 800; color: #fff; background: #059669;
+      padding: 3px 10px; border-radius: 999px; letter-spacing: .5px;
+    }
+    .comments-title {
+      font-size: 20px; font-weight: 900; color: #059669;
+      margin: 0;
+    }
+    .comments-sub {
+      font-size: 13px; color: #6B7280; margin-bottom: 20px;
+      padding-bottom: 16px; border-bottom: 1px solid #E5E7EB;
+    }
+    .giscus { min-height: 320px; }
+
+    footer {
+      text-align: center; padding: 32px 0; color: #9CA3AF;
+      font-size: 13px; border-top: 1px solid #E5E7EB;
+    }
+    footer a { color: #059669; text-decoration: none; }
+  </style>
+  <!-- 百度统计（异步加载，不阻塞渲染） -->
+  <script>
+  var _hmt = _hmt || [];
+  (function() {
+    var hm = document.createElement("script");
+    hm.src = "https://hm.baidu.com/hm.js?aa427f018a2cbb4f12e8b81eda96de51";
+    var s = document.getElementsByTagName("script")[0];
+    s.parentNode.insertBefore(hm, s);
+  })();
+  </script>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a class="brand" href="/">FreeLAMP.com 像风一样自由</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <article itemscope itemtype="https://schema.org/TechArticle">
+      <div class="post-header">
+        <div class="post-date" itemprop="datePublished" content=""></div>
+        <h1 class="post-title" itemprop="headline">SSHush：会问人的 SSH agent，边界只有一半是硬的</h1>
+        <div class="post-tags"><a itemprop="keywords" href="/tags/sshush/">sshush</a><a itemprop="keywords" href="/tags/ssh-agent/">ssh-agent</a><a itemprop="keywords" href="/tags/security/">security</a><a itemprop="keywords" href="/tags/macos/">macos</a><a itemprop="keywords" href="/tags/secure-enclave/">secure-enclave</a><a itemprop="keywords" href="/tags/post-quantum/">post-quantum</a><a itemprop="keywords" href="/tags/touch-id/">touch-id</a><a itemprop="keywords" href="/tags/ai-agent/">ai-agent</a></div>
+        <meta itemprop="author" content="FreeLAMP.com">
+        <meta itemprop="license" content="https://creativecommons.org/licenses/by-sa/4.0/">
+      </div>
+
+      <div class="post-content" itemprop="articleBody">
+<blockquote>原文：<a href="https://sshu.sh/" target="_blank" rel="noopener noreferrer">SSHush – a policy-aware SSH agent</a>（sshu.sh，2026-12-19）。一手核对 <a href="https://github.com/theoephraim/sshush" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>、<a href="https://github.com/theoephraim/sshush/blob/main/ssh-agent-design.md" target="_blank" rel="noopener noreferrer">设计文档 ssh-agent-design.md</a>（76KB）、<a href="https://news.ycombinator.com/item?id=50970919" target="_blank" rel="noopener noreferrer">HN 讨论</a>。</blockquote>
+    <!-- 腾讯云 CPS 推广横幅 -->
+    <div class="tc-ad">
+      <span class="tc-ad-label">推广</span>
+      <a href="https://curl.qcloud.com/P0rebqgV" target="_blank" rel="nofollow noopener sponsored" title="【腾讯云】2核2G4M 服务器新客99元/年起">
+        <img src="https://freelamp.com/tc-promotion-banner-1200x400.png" alt="【腾讯云】2核2G4M 服务器新客99元/年起" loading="lazy" decoding="async">
+      </a>
+    </div>
+
+<p><strong>SSHush</strong> 是一个「会问人」的 SSH agent。macOS 26 + Apple silicon，MIT 开源，作者 Theo Ephraim（node-google-spreadsheet / knex / node-sqlite3 作者，现在在做 Varlock）。2026-12-08 建仓，86 星。</p>
+<p>核心思路：不是每次签名都问你（会累），也不是只问一次（没上下文），而是<strong>每次会话问一次，并且告诉你「谁在问、要连哪台服务器、哪个仓库、能记住多久」</strong>。</p>
+<h2>它填的是哪个空</h2>
+<table><thead><tr><th></th><th>plain ssh-agent</th><th>Secretive</th><th>1Password agent</th><th><strong>SSHush</strong></th></tr></thead><tbody><tr><td>用前询问</td><td>从不</td><td>每次签名</td><td>每 app 一次直到锁屏</td><td><strong>每会话一次 + 完整上下文</strong></td></tr><tr><td>调用者身份</td><td>无</td><td>app + 进程链</td><td>只有 app 名</td><td><strong>app + 进程链 + 代码签名者</strong></td></tr><tr><td>目标服务器钉死</td><td>无</td><td>无</td><td>部分</td><td><strong>有</strong>（宿主机密钥）</td></tr><tr><td>仓库上下文</td><td>无</td><td>无</td><td>无</td><td><strong>有</strong>（argv/cwd，标记为 hint）</td></tr><tr><td>密钥静态存储</td><td>明文文件</td><td>Secure Enclave</td><td>1Password 库</td><td><strong>age 文件 + SE 混合后量子</strong></td></tr><tr><td>后量子</td><td>无</td><td>无</td><td>无</td><td><strong>混合 ML-KEM-768</strong></td></tr><tr><td>硬件绑定</td><td>无</td><td>是（P-256）</td><td>无</td><td>是（P-256）+ YubiKey</td></tr><tr><td>平台</td><td>全平台</td><td>macOS</td><td>全平台</td><td><strong>macOS 26 arm64 only</strong></td></tr></tbody></table>
+<h2>主线：硬边界和软边界</h2>
+<p>HN 上最有价值的一条评论把这件事切开了，我认为这是理解 SSHush 的关键：</p>
+<p><strong>硬边界（密码学可验证）。</strong> OpenSSH 8.9+ 的 <code>session-bind@openssh.com</code> 扩展——ssh 客户端把会话标识和宿主机密钥签名一起发过来，证明这次认证请求绑定到了哪台服务器（以及转发链）。agent 可以据此<strong>密码学地</strong>执行宿主机钉死：一把限定给 github.com 的密钥不会给任意主机签名，转发/远程跳转会被显式标记——<strong>即使远程机器上没有 helper</strong>。</p>
+<p><strong>软边界（只能推断）。</strong> agent 协议里<strong>根本没有</strong> <code>git push origin main</code> 或 <code>acme/api</code> 这种信息。agent 只能检查 Unix socket 的 peer（macOS 上是审计令牌），然后走父进程树、argv、cwd。</p>
+<p><strong>这个区分决定了它到底防什么：</strong></p>
+<ul><li>对「过热的编码 agent」和「手滑 push」——<strong>很强的护栏</strong>，因为正常工具不会去隐藏自己的祖先。</li><li>对「真正恶意的同 UID 进程」——<strong>很软</strong>：可以直接调 <code>ssh</code>、伪造 argv/cwd/remote URL，或者<strong>搭上一个已经打开的 <code>ControlMaster</code> 多路复用连接，根本不碰 agent</strong>。</li></ul>
+<p>所以最干净的思维模型是：</p>
+<blockquote><strong>宿主机密钥作用域 = 硬密码学边界（假设本地 ssh 客户端没被攻陷）；进程链/仓库溯源 = 强人机回路护栏，不是对本地恶意软件的隔离边界。</strong></blockquote>
+<p>要真正的仓库级隔离，得在<strong>服务端</strong>做（deploy key、证书）。</p>
+<h2>信任分级：hint 只能收紧，不能授权</h2>
+<p>macOS 上能拿到的信号分两档：</p>
+<table><thead><tr><th>档</th><th>信号</th><th>来源</th></tr></thead><tbody><tr><td>高信任</td><td>审计令牌</td><td><code>getsockopt(SOL_LOCAL, LOCAL_PEERTOKEN)</code>，避免 PID 复用竞态</td></tr><tr><td>高信任</td><td>代码签名</td><td><code>SecCodeCopyGuestWithAttributes</code> → team ID / bundle ID / designated requirement</td></tr><tr><td>高信任</td><td>宿主机密钥、转发标记</td><td><code>session-bind@openssh.com</code></td></tr><tr><td>高信任</td><td>操作类型</td><td>认证签名 vs SSHSIG、SSHSIG 命名空间</td></tr><tr><td>中等</td><td>responsible app</td><td><code>responsibility_get_pid_responsible_for_pid</code>（私有 API，TCC 在用）</td></tr><tr><td>Hint</td><td>进程链</td><td><code>proc_pidinfo</code> 走 ppid</td></tr><tr><td>Hint</td><td>argv / cwd</td><td><code>KERN_PROCARGS2</code>、<code>PROC_PIDVNODEPATHINFO</code></td></tr></tbody></table>
+<p>然后有一条铁律：</p>
+<blockquote><strong>安全决策只能用高信任信号。Hint 信号只能让事情更严，或者让提示文案更好——绝不能单独授权一个敏感密钥。</strong></blockquote>
+<p>因为任何同用户进程都能伪造 argv、cwd、环境变量，甚至（花点力气）进程链。</p>
+<p>还有一个细节：<strong>每次请求都重新校验调用者</strong>。客户端可以先连接、再 <code>exec</code> 成另一个程序继续用同一条连接。审计令牌带 <code>pidversion</code>，exec 时会变，所以每个签名请求都校验一次——不一致就按「未知调用者」处理。设计文档点名说 <code>ssh-agent-guard</code> 的 Linux 设计有这个洞。</p>
+<h2>两级密钥包装：device key + session key</h2>
+<p>这是对「提示疲劳 vs 安全」这个矛盾的实际回答。</p>
+<ul><li><strong>Device key</strong>：<code>SecureEnclave.MLKEM768</code> + <code>SecureEnclave.P256.KeyAgreement</code>，<strong>两半都在 Secure Enclave</strong>，解包需要两者同时成功</li><li><strong>Session key</strong>：首次解锁后创建第二个 SE 混合密钥对（<strong>无 Touch ID ACL</strong>，只在 Mac 解锁期间可用，<strong>只存在于内存，从不落盘</strong>）</li><li>首次用 device key 解开 age 文件（一次 Touch ID）→ 用 session key 重新加密 SSH key → 后续签名不再弹窗</li><li><strong>不保留任何解密后的密钥</strong>：每次签名解密、签名、<code>zeroize</code> drop，明文只存在毫秒级</li><li>锁屏 → 丢掉 session key → 所有包装副本永久不可读</li></ul>
+<p>效果：<strong>两次签名之间的内存读取只能看到密文和 SE 密钥句柄，看不到 SSH key。</strong> 代价是锁屏后要重新 Touch ID。</p>
+<p>密钥存储用 <code>age</code> 文件格式（不是自定义格式）：payload 是标准 OpenSSH 私钥，所以解出来的备份能直接给 ssh 用；恢复用 age 原生的 <code>mlkem768x25519</code> recipient，<strong>标准 age 工具就能解</strong>。</p>
+<h2>后量子：比大多数产品都认真</h2>
+<p>规则：<strong>凡是「今天能录下来、以后能解密」的东西，现在就上混合后量子。</strong></p>
+<table><thead><tr><th>面</th><th>今天的选择</th><th>后量子状态</th></tr></thead><tbody><tr><td>存储的密钥</td><td>ML-KEM-768 + P-256 都在 SE，ChaCha20-Poly1305</td><td>✅</td></tr><tr><td>恢复/备份</td><td>age 原生 <code>mlkem768x25519</code></td><td>✅ 标准 age 工具能解</td></tr><tr><td>SSH 传输密钥交换</td><td>强制 <code>mlkem768x25519-sha256,sntrup761x25519-sha512</code></td><td>✅</td></tr><tr><td><strong>SSH 认证/签名密钥</strong></td><td><strong>Ed25519（因为 GitHub/GitLab 只接受这个）</strong></td><td>⚠️ <strong>做不到，诚实标注</strong></td></tr></tbody></table>
+<p>那个 ⚠️ 写得很实在：签名不需要「抗未来解密」，只需要「在验证的那一刻不可伪造」，所以不算 harvest-now-decrypt-later 风险。而且设计了 agility——密钥类型是 core 里的一个字段，agent 可以同时持有多把密钥，等 Git 托管方支持后量子签名就能换。</p>
+<p>文档里还留了一条真实发现：<strong>Cloudflare 内部 GitLab（gitlab.cfdata.org）不支持后量子密钥交换</strong>（gitlab-sshd 要 ≥ 18.2.4），实测协商到 <code>ecdh-sha2-nistp256</code>，所以必须有 per-host 经典例外，且 UI 显示警告。</p>
+<h2>审批通道隔离</h2>
+<blockquote>审批只能来自<strong>进程内</strong>的 Touch ID / LocalAuthentication、安全密钥触摸、或 agent 自己验证过的 passkey 断言。<strong>agent 暴露的其他任何东西（socket、git 签名 helper、未来的 relay）只能提交请求，永远不能应答。</strong></blockquote>
+<p>待审批请求<strong>只存在内存</strong>，不写状态目录。对比：<code>ssh-agent-guard</code> 把 PIN 管道和预期响应放在 state 目录里，同用户进程能读——这是个真实的洞。</p>
+<p>配套的防滥用：</p>
+<ul><li>一次只弹一个窗，队列上限 8，超了直接拒绝并记录</li><li>单调用者 1 分钟内 3 次拒绝/超时就冷却</li><li>锁屏/没人在电脑前时，<code>prompt-local</code> 变 <code>prompt-remote</code> 或 <code>deny</code>，<strong>绝不静默变成 allow</strong></li></ul>
+<h2>威胁模型的诚实度</h2>
+<table><thead><tr><th>对手</th><th>在范围内？</th></tr></thead><tbody><tr><td>读 <code>~</code> 的恶意软件（stealer、被投毒的 npm 包）</td><td><strong>是，首要</strong></td></tr><tr><td>同用户进程请求签名</td><td>是（无法完全阻止，靠 policy + 提示 + 审计降低风险）</td></tr><tr><td>丢失/被盗的锁屏笔记本</td><td>是</td></tr><tr><td>失控的 AI 编码 agent</td><td>是</td></tr><tr><td>推送疲劳/社工</td><td>是</td></tr><tr><td><strong>root / 内核沦陷、解锁态 agent 的实时内存抓取</strong></td><td><strong>否，明确不承诺</strong></td></tr><tr><td>被攻陷的远程主机用转发的 agent</td><td>部分（靠 <code>session-bind</code> 检测转发）</td></tr></tbody></table>
+<p>还有个 2026-12-09 的实测发现：<strong>同用户一个未签名二进制，拿着复制来的 <code>SecureEnclave.P256.Signing</code> <code>dataRepresentation</code> 直接签名，不弹窗。</strong> 所以「无 ACL 的 SE 密钥 blob 必须当成 capability 对待」——这就是为什么硬件绑定密钥要把 blob 封在 age 文件里。</p>
+<h2>批评与局限</h2>
+<ul><li><strong>macOS 26 + Apple silicon only</strong>。无 Linux、无 x86。设计文档说 Linux 是 Phase 2+。</li><li><strong>没有预编译包</strong>，要从源码 build（Xcode + Rust），ad-hoc 签名（没 Developer ID），每次重编 macOS 当新 app 处理。</li><li><strong>没有安全审计</strong>。README 自己说先留着旧密钥当退路。early preview。</li><li><strong>软边界就是软边界</strong>（见上）。同 UID 恶意进程、ControlMaster 复用、agent forwarding 都绕得过去。</li><li><strong>Agent forwarding 是 AI agent 场景的大洞</strong>——很多人把 coding agent 跑在 VM/远程 devbox 里，那里没有溯源元数据。HN 上有人说除非远程也有类似的 agent，否则拿不到 provenance。</li><li><strong>bus factor = 1</strong>，一个人，创建 10 天。</li><li>设计文档明确是给 <strong>Cloudflare 内部</strong>写的（Phase 1 受众是 Cloudflare 员工，内部 GitLab <code>gitlab.cfdata.org</code>）。公开版是内部工具的 Phase 0。</li><li>HN 上还有一派直接质疑「AI 生成的 app 拿来管 SSH key？」——<strong>这个疑虑对拿着你私钥的工具是合理的</strong>，但看设计文档，严谨度不像是随便生成的。</li></ul>
+<h2>评价</h2>
+<p><strong>真正的新东西：</strong></p>
+<ol><li><strong>两级包装（device key + session key）</strong> 是「提示疲劳 vs 安全」这个矛盾目前最好的答案。Secretive 每次签名弹窗、1Password 每 app 一次，都没把「会话」这个概念做对——SSHush 把 session 做成了 Secure Enclave 里的一个不落盘密钥。</li><li><strong>信任分级铁律</strong>（hint 只能收紧不能授权）是架构上做对了。</li><li><strong>审批通道隔离</strong>（只接受进程内生物识别，永不接受文件/socket）是个真实的安全洞察。</li><li><strong>后量子优先</strong>，而且把做不到的地方（Ed25519 签名）诚实列出来。</li><li><strong>设计文档本身</strong>：76KB，威胁模型表 + 编号 open questions（还标了解决日期）+ spike 清单 + prior art 梳理，可以当教科书看。</li></ol>
+<p><strong>一句话：</strong> 它不是一个「更安全的 SSH agent」，它是<strong>把「谁在用我的钥匙」这个问题变成可回答的</strong>——而且诚实地承认哪些能密码学验证、哪些只是推断。<strong>这个项目最值得抄的是它的设计文档。</strong></p>
+<h2>参考</h2>
+<ul><li><a href="https://sshu.sh/" target="_blank" rel="noopener noreferrer">SSHush 主页</a></li><li><a href="https://github.com/theoephraim/sshush" target="_blank" rel="noopener noreferrer">theoephraim/sshush</a>（MIT）</li><li><a href="https://github.com/theoephraim/sshush/blob/main/ssh-agent-design.md" target="_blank" rel="noopener noreferrer">设计文档 ssh-agent-design.md</a></li><li><a href="https://news.ycombinator.com/item?id=50970919" target="_blank" rel="noopener noreferrer">HN 讨论：SSHush – a policy-aware SSH agent</a></li><li><a href="https://www.openssh.com/" target="_blank" rel="noopener noreferrer">OpenSSH session-bind 扩展</a></li><li><a href="https://age-encryption.org/v1" target="_blank" rel="noopener noreferrer">age 加密格式</a></li></ul>
+    <aside class="cross-ref" style="margin:40px 0 8px;padding:18px 20px;border:1px solid var(--border,#e5e7eb);border-radius:10px;background:var(--bg-soft,#fafafa);font-size:14px;line-height:1.9;color:var(--text-muted,#555);">
+      <p style="margin:0 0 6px;font-weight:600;color:var(--text,#222);">📌 本文同步发布于</p>
+      <p style="margin:0;">微信公众号 <strong>LeisureLinux</strong> ｜ B站视频频道 <a href="https://space.bilibili.com/517298151" target="_blank" rel="noopener">LeisureLinux</a> （图文深度版与视频版同步更新）</p>
+    </aside>
+
+      </div>
+    </article>
+
+    <!-- 京东购买卡片（CPS 推广，带商品图） -->
+    <div class="buy-card buy-card-prod">
+      <a class="buy-prod-img" href="https://u.jd.com/4DxNxMi" target="_blank" rel="nofollow noopener sponsored" aria-hidden="true" tabindex="-1"><img src="https://freelamp.com/jd-aohan-xiaomi.jpg" alt="农合天下 内蒙古赤峰敖汉黄小米 五谷杂粮 5斤" loading="lazy" decoding="async"></a>
+      <div class="buy-info">
+        <span class="buy-label">支持作者</span>
+        <div class="buy-text">本文有帮助？可看看下方这款相关商品，通过京东下单给作者一点小支持。</div>
+        <div class="buy-prod-title">农合天下 内蒙古赤峰敖汉黄小米 五谷杂粮 5斤</div>
+      </div>
+      <a class="buy-btn" href="https://u.jd.com/4DxNxMi" target="_blank" rel="nofollow noopener sponsored">京东购买 ↗</a>
+    </div>
+
+
+    <!-- 社交媒体分享栏：文章结尾、评论区上方（品牌小图标） -->
+    <div class="share-bar">
+      <button type="button" class="share-btn ico-wx" onclick="shareWechat()" title="微信扫码分享" aria-label="分享到微信">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .718-.098 11.223 11.223 0 0 0 2.836.379c.276 0 .543-.027.811-.05-.03-.21-.049-.424-.049-.642 0-3.893 3.567-7.05 7.964-7.05.158 0 .313.012.469.02C17.367 5.119 13.484 2.188 8.691 2.188zm-2.51 4.925c.653 0 1.182.523 1.182 1.168 0 .645-.529 1.168-1.182 1.168-.653 0-1.182-.523-1.182-1.168 0-.645.529-1.168 1.182-1.168zm5.925 0c.653 0 1.182.523 1.182 1.168 0 .645-.529 1.168-1.182 1.168-.653 0-1.182-.523-1.182-1.168 0-.645.529-1.168 1.182-1.168zM20.985 12.242c0 3.542-3.319 6.414-7.414 6.414-.72 0-1.416-.09-2.064-.256a.63.63 0 0 0-.524.07l-1.386.81a.28.28 0 0 1-.122.04.215.215 0 0 1-.212-.215c0-.052.021-.104.035-.154l.285-1.079a.43.43 0 0 0-.156-.485C8.082 16.811 7.1 15.548 7.1 14.057c0-3.542 3.319-6.414 7.414-6.414 4.095 0 6.471 2.872 6.471 6.414zm-2.894-.646c-.476 0-.862-.382-.862-.852 0-.47.386-.852.862-.852.476 0 .862.382.862.852 0 .47-.386.852-.862.852zm-3.517 0c-.476 0-.862-.382-.862-.852 0-.47.386-.852.862-.852.476 0 .862.382.862.852 0 .47-.386.852-.862.852z"/></svg>
+      </button>
+      <button type="button" class="share-btn ico-weibo" onclick="openShare('https://service.weibo.com/share/share.php?url='+encodeURIComponent(SHARE.url)+'&title='+encodeURIComponent(SHARE.title))" title="分享到微博" aria-label="分享到微博">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M10.996 1.885c-4.944.047-9.071 3.731-9.993 8.484-.984 5.069 3.143 9.193 8.787 9.193 4.832 0 8.752-3.375 9.755-7.884.505-2.274.05-4.487-1.537-6.033-1.37-1.336-3.36-1.947-5.506-1.761h-1.506zM9.173 16.142c-3.227.013-5.84-1.826-5.84-4.107 0-2.281 2.614-4.119 5.84-4.107 3.227.011 5.84 1.849 5.84 4.13 0 2.281-2.613 4.071-5.84 4.084zm0-1.554c2.42.011 4.38-1.14 4.38-2.546 0-1.406-1.96-2.548-4.38-2.548-2.42 0-4.38 1.142-4.38 2.548 0 1.406 1.96 2.535 4.38 2.546zm0-3.826c1.091 0 1.975.573 1.975 1.28s-.884 1.28-1.975 1.28-1.975-.573-1.975-1.28.884-1.28 1.975-1.28zm4.631-5.902c-1.396-.527-1.093-2.264.411-2.348 1.504-.084 2.331 1.546.913 2.213-.354.166-.763.225-1.324.135zm-1.324 1.544c2.279.15 3.536 1.782 2.829 3.549-.707 1.768-3.195 2.484-5.475 2.335-2.279-.15-3.536-1.782-2.829-3.549.708-1.768 3.196-2.484 5.475-2.335zM14.972 3.394c.694.055 1.224.223 1.59.504.366.28.502.651.407 1.112-.095.461-.489.648-.783.701-.295.054-.747-.014-1.356-.203-.609-.188-.799-.642-.569-1.361.23-.72.447-1.065.711-1.002zm-3.977.238c-2.273.022-4.576 1.112-6.205 2.827-1.319 1.388-2.102 3.085-2.178 4.88-.077 1.795.585 3.617 1.738 5.124 1.153 1.506 2.841 2.511 4.709 2.858 1.868.348 3.876-.042 5.533-1.065 1.656-1.022 2.884-2.559 3.421-4.369.537-1.81.417-3.791-.211-5.344-.629-1.554-1.846-2.832-3.476-3.602-1.233-.583-2.549-.847-3.834-.841z"/></svg>
+      </button>
+      <button type="button" class="share-btn ico-x" onclick="openShare('https://twitter.com/intent/tweet?text='+encodeURIComponent(SHARE.title+' '+SHARE.url))" title="分享到 X" aria-label="分享到 X">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
+      </button>
+    </div>
+
+    <!-- giscus 点评（GitHub Discussions 驱动） -->
+    <section class="post-comments" id="comments">
+      <div class="comments-head">
+        <h2 class="comments-title">点评与讨论</h2>
+        <span class="comments-badge">GITHUB 账号登录</span>
+      </div>
+      <p class="comments-sub">有疑问、有补充、有不同看法？欢迎留下你的点评，一起把技术聊透。👇</p>
+      <div class="giscus" id="giscus">
+        <script src="https://giscus.app/client.js"
+          data-repo="LeisureLinux/lore"
+          data-repo-id="R_kgDOTpxbbg"
+          data-category="General"
+          data-category-id="DIC_kwDOTpxbbs4DCp0C"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+        </script>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+
+      <!-- 腾讯云 WorkBuddy CPS footer 推广条 -->
+      <div style="max-width:640px;margin:0 auto 22px;padding:12px 16px;border:1px solid #E5E7EB;border-radius:12px;background:#F9FAFB;display:flex;align-items:center;gap:12px;">
+        <a href="https://cloud.tencent.com/act/cps/redirect?redirect=6871&amp;cps_key=67b706032429841cde38a5f27b3aca89&amp;from=console&amp;cps_promotion_id=103055" target="_blank" rel="nofollow noopener sponsored" aria-hidden="true" tabindex="-1"><img src="https://freelamp.com/workbuddy-logo.jpg" alt="" loading="lazy" decoding="async" style="width:44px;height:44px;border-radius:10px;object-fit:cover;flex-shrink:0;"></a>
+        <a href="https://cloud.tencent.com/act/cps/redirect?redirect=6871&amp;cps_key=67b706032429841cde38a5f27b3aca89&amp;from=console&amp;cps_promotion_id=103055" target="_blank" rel="nofollow noopener sponsored" title="【腾讯云】WorkBuddy 全场景 AI 办公工作台，团队旗舰版低至198元/月" style="flex:1;min-width:0;color:#374151;text-decoration:none;font-size:13px;font-weight:600;line-height:1.55;text-align:left;">【腾讯云】WorkBuddy 全场景 AI 办公工作台，团队旗舰版低至198元/月</a>
+        <a href="https://cloud.tencent.com/act/cps/redirect?redirect=6871&amp;cps_key=67b706032429841cde38a5f27b3aca89&amp;from=console&amp;cps_promotion_id=103055" target="_blank" rel="nofollow noopener sponsored" style="flex-shrink:0;padding:6px 14px;border-radius:999px;background:#059669;color:#fff;font-size:12px;font-weight:600;text-decoration:none;">了解详情 ↗</a>
+      </div>
+
+      <p>© 2026 LeisureLinux · <a href="https://github.com/LeisureLinux/lore">GitHub</a> · <a href="/about-freelamp.html">关于 FreeLAMP</a> · <a href="/rss.xml">RSS 订阅</a> · <a href="/leisurelinux.html">LeisureLinux</a></p>
+      <p style="margin-top: 8px; font-size: 12px;">本文以 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> 协议开源</p>
+      <!-- 备案号占位:ICP 备案已按要求移除;需要时在此处加回 <p class="beian">…</p>
+      公安备案号待补充:把下方链接里的 recordcode 与文案替换成实际值
+      <a href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=待补充" target="_blank" rel="nofollow" style="margin-left: 12px;">沪公网安备 待补充号</a>
+      -->
+    </div>
+  </footer>
+
+  <script>
+    var SHARE = {
+      url: "https://freelamp.com/articles/2026-12-22_sshush-policy-aware-ssh-agent/",
+      title: "SSHush\uff1a\u4f1a\u95ee\u4eba\u7684 SSH agent\uff0c\u8fb9\u754c\u53ea\u6709\u4e00\u534a\u662f\u786c\u7684"
+    };
+    function openShare(u) { window.open(u, '_blank', 'noopener,width=680,height=560'); }
+    function shareWechat() { window.open('https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=10&data=' + encodeURIComponent(SHARE.url), 'wechat_qr', 'width=380,height=420,noopener'); }
+  </script>
+</body>
+</html>
