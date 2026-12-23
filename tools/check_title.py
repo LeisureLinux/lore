@@ -191,6 +191,7 @@ CORE = {
     "starling", "acpi", "flatpak", "tee", "magento", "secure",
     "pingcap", "qbittorrent", "emaki", "freedns", "ghostbsd", "goahead",
     "hakios", "stalwart", "php2shell", "ipfs", "freerdp", "gitbook",
+    "farland", "xrdp", "wayvnc", "wrdp", "ironrdp",
     "windowsupdate", "microsoft", "apple", "oracle", "meta", "opencl", "freecad", "llm", "ollama", "vllm", "polyproto", "rss", "atom", "pppoe", "pfsense", "wireshark", "teamviewer", "hashicorp", "澳大利亚邮政", "australia post",
     "mesa", "wayland-security", "pipewire", "wireguard-go", "tpm",
     "tpm2", "ima", "evm", "selinux", "apparmor", "seccomp",
