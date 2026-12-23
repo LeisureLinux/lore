@@ -183,6 +183,7 @@ CORE = {
     "outlook", "hotmail", "exchange online", "dmarc", "spf", "dkim",
     "cloudflare", "spider", "crawler", "metasploit", "burp", "zap", "w3af",
     "pwnescape", "omarchy", "loongleak", "reactos", "samba", "budgie",
+    "w3c", "万维网联盟", "nu html checker", "html validator", "vnu", "schematron", "saxon", "ghsa-h42g-x9f9-rgvr",
     "netscaler", "noctalia", "esp32", "plex", "tp-link", "vite+",
     "zram", "gartner", "libreoffice", "ext4", "icann", "snapdragon",
     "rembrandt", "lineageos", "linus", "asterinas", "npm", "npu",
