@@ -194,6 +194,7 @@ CORE = {
     "farland", "xrdp", "wayvnc", "wrdp", "ironrdp",
     "swarmholler", "ator", "annas archive", "anna’s archive", "libgen", "scry",
     "anacron", "国内某头部股份行", "dark web informer", "darkwebinformer", "rezee",
+    "darkforums", "pwnforums", "mybb", "dlresv", "knox",
     "windowsupdate", "microsoft", "apple", "oracle", "meta", "opencl", "freecad", "llm", "ollama", "vllm", "polyproto", "rss", "atom", "pppoe", "pfsense", "wireshark", "teamviewer", "hashicorp", "澳大利亚邮政", "australia post",
     "mesa", "wayland-security", "pipewire", "wireguard-go", "tpm",
     "tpm2", "ima", "evm", "selinux", "apparmor", "seccomp",
