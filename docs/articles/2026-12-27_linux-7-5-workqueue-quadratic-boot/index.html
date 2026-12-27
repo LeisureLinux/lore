@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026-12-27_linux-7-5-workqueue-quadratic-boot | FreeLAMP.com</title>
+  <meta name="description" content="Linux 7.5 workqueue 拉取合入两笔改动。其一来自微软 Saurabh Sengar：workqueue_online_cpu() 每上线一个 CPU 就遍历所有 worker pool 并逐个拿 wq_pool_attach_mutex，使绑定池遍历呈二次复杂度；改为只走…">
+  <meta name="keywords" content="Linux 7.5, workqueue, smp_init, 微软, Pixel 9, 启动优化">
+  <meta name="author" content="LeisureLinux">
+  <meta name="date" content="">
+  <link rel="canonical" href="https://freelamp.com/articles/2026-12-27_linux-7-5-workqueue-quadratic-boot/">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+
+  <link rel="alternate" type="application/rss+xml" title="FreeLAMP.com RSS 订阅" href="/rss.xml">
+  <!-- Open Graph：文章页 -->
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="2026-12-27_linux-7-5-workqueue-quadratic-boot">
+  <meta property="og:description" content="Linux 7.5 workqueue 拉取合入两笔改动。其一来自微软 Saurabh Sengar：workqueue_online_cpu() 每上线一个 CPU 就遍历所有 worker pool 并逐个拿 wq_pool_attach_mutex，使绑定池遍历呈二次复杂度；改为只走…">
+  <meta property="og:url" content="https://freelamp.com/articles/2026-12-27_linux-7-5-workqueue-quadratic-boot/">
+  <meta property="og:image" content="https://freelamp.com/tc-promotion-banner-1200x400.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675">
+  <meta property="og:site_name" content="FreeLAMP.com">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="article:published_time" content="">
+  <meta property="article:modified_time" content="">
+  <meta property="article:author" content="LeisureLinux">
+  <meta property="article:section" content="Linux 7.5">
+  <meta property="article:tag" content="Linux 7.5">
+  <meta property="article:tag" content="workqueue">
+  <meta property="article:tag" content="smp_init">
+  <meta property="article:tag" content="微软">
+  <meta property="article:tag" content="Pixel 9">
+  <meta property="article:tag" content="启动优化">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="2026-12-27_linux-7-5-workqueue-quadratic-boot">
+  <meta name="twitter:description" content="Linux 7.5 workqueue 拉取合入两笔改动。其一来自微软 Saurabh Sengar：workqueue_online_cpu() 每上线一个 CPU 就遍历所有 worker pool 并逐个拿 wq_pool_attach_mutex，使绑定池遍历呈二次复杂度；改为只走…">
+  <meta name="twitter:image" content="https://freelamp.com/tc-promotion-banner-1200x400.png">
+  <meta name="twitter:site" content="@LeisureLinux">
+  <meta name="twitter:creator" content="@LeisureLinux">
+
+  <!-- JSON-LD：TechArticle 结构化数据（SEO 核心） -->
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "",
+  "description": "Linux 7.5 workqueue：640 vCPU 启动少等 175 毫秒  一手核对：Phoronixhttps://www.phoronix.com/news/Linux-7.5-Workqueue（Michael Larabel，2026-12-26）、lkml 原补丁 PATCH v2 workqueue: Skip unrelated pools in workqueue_onli",
+  "datePublished": "",
+  "dateModified": "",
+  "author": {
+    "@type": "Organization",
+    "name": "FreeLAMP.com",
+    "url": "https://freelamp.com/about-freelamp.html"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "FreeLAMP.com",
+    "url": "https://freelamp.com",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://freelamp.com/favicon.ico"
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://freelamp.com/articles/2026-12-27_linux-7-5-workqueue-quadratic-boot/"
+  },
+  "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "proficiencyLevel": "Expert",
+  "inLanguage": "zh-CN",
+  "keywords": "Linux 7.5, workqueue, smp_init, 微软, Pixel 9, 启动优化",
+  "about": [
+    "Linux 7.5",
+    "workqueue",
+    "smp_init",
+    "微软",
+    "Pixel 9"
+  ],
+  "image": [
+    "https://freelamp.com/tc-promotion-banner-1200x400.png"
+  ]
+}
+  </script>
+
+  <!-- JSON-LD：BreadcrumbList 面包屑（由 json.dumps 生成，避免引号破坏） -->
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "FreeLAMP.com",
+      "item": "https://freelamp.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "2026-12-27_linux-7-5-workqueue-quadratic-boot",
+      "item": "https://freelamp.com/articles/2026-12-27_linux-7-5-workqueue-quadratic-boot/"
+    }
+  ]
+}
+  </script>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      background: #F9FAFB; color: #374151; line-height: 1.75;
+    }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 24px; }
+    
+    nav {
+      background: #fff; border-bottom: 1px solid #E5E7EB;
+      padding: 12px 0; position: sticky; top: 0; z-index: 10;
+    }
+    nav .container { display: flex; align-items: center; justify-content: space-between; }
+    nav a { color: #059669; text-decoration: none; font-weight: 600; font-size: 14px; }
+    nav .brand { font-weight: 800; color: #111827; font-size: 15px; text-decoration: none; }
+    
+    .post-header { padding: 48px 0 32px; border-bottom: 1px solid #E5E7EB; margin-bottom: 32px; }
+    .post-date { font-size: 13px; color: #9CA3AF; font-weight: 600; letter-spacing: 1px; margin-bottom: 12px; }
+    .post-title { font-size: 28px; font-weight: 900; color: #111827; line-height: 1.3; letter-spacing: -0.5px; margin-bottom: 16px; }
+    .post-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .post-tags a {
+      background: #ECFDF5; color: #059669; padding: 3px 10px;
+      border-radius: 4px; font-size: 12px; font-weight: 600; text-decoration: none;
+    }
+    .post-tags a:hover { background: #D1FAE5; }
+    
+    .post-content { padding-bottom: 48px; }
+    .post-content h2 {
+      font-size: 22px; font-weight: 800; color: #111827;
+      margin: 40px 0 16px; padding-bottom: 8px;
+      border-bottom: 2px solid #059669;
+    }
+    .post-content h3 {
+      font-size: 17px; font-weight: 700; color: #111827;
+      margin: 28px 0 12px;
+    }
+    .post-content h4 {
+      font-size: 15px; font-weight: 700; color: #374151;
+      margin: 20px 0 10px;
+    }
+    .post-content p { margin-bottom: 16px; font-size: 15px; line-height: 1.9; }
+    .post-content ul, .post-content ol { margin: 0 0 16px 24px; }
+    .post-content li { margin-bottom: 8px; font-size: 15px; line-height: 1.8; }
+    .post-content strong { color: #059669; }
+    .post-content code {
+      background: #F3F4F6; color: #1F2937; padding: 2px 6px;
+      border-radius: 4px; font-size: 13px; font-family: 'SF Mono', Consolas, Monaco, monospace;
+    }
+    .post-content pre {
+      background: #1E293B; color: #E2E8F0; padding: 16px 20px;
+      border-radius: 8px; overflow-x: auto; margin-bottom: 20px;
+      font-size: 13px; line-height: 1.6;
+    }
+    .post-content pre code {
+      background: none; color: inherit; padding: 0; font-size: inherit;
+    }
+    .post-content table {
+      width: 100%; border-collapse: collapse; margin-bottom: 20px;
+      font-size: 13px;
+    }
+    .post-content th {
+      background: #059669; color: #fff; padding: 10px 12px;
+      text-align: left; font-weight: 700;
+    }
+    .post-content td {
+      padding: 8px 12px; border-bottom: 1px solid #E5E7EB;
+    }
+    .post-content tr:nth-child(even) td { background: #F9FAFB; }
+    .post-content blockquote {
+      border-left: 4px solid #059669; background: #ECFDF5;
+      padding: 12px 20px; margin: 0 0 20px; border-radius: 0 8px 8px 0;
+    }
+    .post-content hr { border: none; border-top: 1px solid #E5E7EB; margin: 32px 0; }
+    
+    .buy-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      margin: 8px 0 24px; padding: 16px 20px;
+      background: #FFF7F7; border: 1px solid #FFD9D9; border-radius: 12px;
+    }
+    .buy-card .buy-label { color: #E6373A; font-weight: 600; font-size: 13px; }
+    .buy-card .buy-text { color: #6B7280; font-size: 13px; line-height: 1.6; margin-top: 4px; }
+    .buy-card .buy-btn {
+      flex-shrink: 0; display: inline-block; background: #E6373A; color: #fff;
+      padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: 600;
+      text-decoration: none; white-space: nowrap;
+    }
+    .buy-card .buy-btn:hover { background: #cf2c2f; }
+    .buy-card.buy-card-prod { align-items: stretch; }
+    .buy-prod-img {
+      flex-shrink: 0; display: block; width: 92px; height: 92px;
+      border-radius: 8px; overflow: hidden; border: 1px solid #FFD9D9;
+      background: #fff;
+    }
+    .buy-prod-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .buy-info { flex: 1; min-width: 0; }
+    .buy-card .buy-prod-title {
+      margin-top: 6px; color: #111827; font-size: 13px; font-weight: 600;
+      line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical; overflow: hidden;
+    }
+    @media (max-width: 520px) {
+      .buy-card.buy-card-prod { flex-wrap: wrap; }
+      .buy-card.buy-card-prod .buy-btn { width: 100%; text-align: center; }
+    }
+    .tc-ad { margin: 20px 0 24px; }
+    .tc-ad .tc-ad-label {
+      display: block; text-align: right; font-size: 11px;
+      color: #9CA3AF; line-height: 1; margin-bottom: 3px;
+    }
+    .tc-ad a { display: block; border-radius: 8px; overflow: hidden; }
+    .tc-ad a:hover { opacity: 0.92; }
+    .tc-ad img {
+      width: 100%; height: auto; display: block;
+      border: 1px solid #E5E7EB; border-radius: 8px; background: #fff;
+    }
+    .share-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+      padding: 22px 0 26px; margin-top: 8px;
+      border-top: 1px dashed #E5E7EB;
+    }
+    .share-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 44px; height: 44px; border-radius: 50%;
+      border: none; cursor: pointer; padding: 0;
+      color: #fff; transition: transform .15s ease, box-shadow .15s ease;
+      box-shadow: 0 2px 6px rgba(0,0,0,.14);
+    }
+    .share-btn:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,.20); }
+    .share-btn:active { transform: translateY(-1px); }
+    .share-btn svg { width: 24px; height: 24px; fill: #fff; }
+    .ico-wx { background: #07C160; }
+    .ico-weibo { background: #E6162D; }
+    .ico-x { background: #000; }
+
+    .post-comments {
+      margin-top: 40px; padding: 28px 28px 40px;
+      border: 1px solid #D1FAE5; border-radius: 16px;
+      background: #FFFFFF; box-shadow: 0 4px 24px rgba(5,150,105,0.08);
+    }
+    .comments-head {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 6px;
+    }
+    .comments-head .comments-badge {
+      font-size: 12px; font-weight: 800; color: #fff; background: #059669;
+      padding: 3px 10px; border-radius: 999px; letter-spacing: .5px;
+    }
+    .comments-title {
+      font-size: 20px; font-weight: 900; color: #059669;
+      margin: 0;
+    }
+    .comments-sub {
+      font-size: 13px; color: #6B7280; margin-bottom: 20px;
+      padding-bottom: 16px; border-bottom: 1px solid #E5E7EB;
+    }
+    .giscus { min-height: 320px; }
+
+    footer {
+      text-align: center; padding: 32px 0; color: #9CA3AF;
+      font-size: 13px; border-top: 1px solid #E5E7EB;
+    }
+    footer a { color: #059669; text-decoration: none; }
+  </style>
+  <!-- 百度统计（异步加载，不阻塞渲染） -->
+  <script>
+  var _hmt = _hmt || [];
+  (function() {
+    var hm = document.createElement("script");
+    hm.src = "https://hm.baidu.com/hm.js?aa427f018a2cbb4f12e8b81eda96de51";
+    var s = document.getElementsByTagName("script")[0];
+    s.parentNode.insertBefore(hm, s);
+  })();
+  </script>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a class="brand" href="/">FreeLAMP.com 像风一样自由</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <article itemscope itemtype="https://schema.org/TechArticle">
+      <div class="post-header">
+        <div class="post-date" itemprop="datePublished" content=""></div>
+        <h1 class="post-title" itemprop="headline">2026-12-27_linux-7-5-workqueue-quadratic-boot</h1>
+        <div class="post-tags"><a itemprop="keywords" href="/tags/Linux%207.5/">Linux 7.5</a><a itemprop="keywords" href="/tags/workqueue/">workqueue</a><a itemprop="keywords" href="/tags/smp_init/">smp_init</a><a itemprop="keywords" href="/tags/%E5%BE%AE%E8%BD%AF/">微软</a><a itemprop="keywords" href="/tags/Pixel%209/">Pixel 9</a><a itemprop="keywords" href="/tags/%E5%90%AF%E5%8A%A8%E4%BC%98%E5%8C%96/">启动优化</a></div>
+        <meta itemprop="author" content="LeisureLinux">
+        <meta itemprop="license" content="https://creativecommons.org/licenses/by-sa/4.0/">
+      </div>
+
+      <div class="post-content" itemprop="articleBody">
+<blockquote>一手核对：<a href="https://www.phoronix.com/news/Linux-7.5-Workqueue" target="_blank" rel="noopener noreferrer">Phoronix</a>（Michael Larabel，2026-12-26）、lkml 原补丁 [PATCH v2] workqueue: Skip unrelated pools in workqueue_online_cpu()、上一轮进 7.4 的同类补丁、Google 的 freeze/thaw 补丁。</blockquote>
+    <!-- 腾讯云 CPS 推广横幅 -->
+    <div class="tc-ad">
+      <span class="tc-ad-label">推广</span>
+      <a href="https://curl.qcloud.com/P0rebqgV" target="_blank" rel="nofollow noopener sponsored" title="【腾讯云】2核2G4M 服务器新客99元/年起">
+        <img src="https://freelamp.com/tc-promotion-banner-1200x400.png" alt="【腾讯云】2核2G4M 服务器新客99元/年起" loading="lazy" decoding="async">
+      </a>
+    </div>
+
+<p><strong>Linux 7.5 的 workqueue 拉取里合了两笔改动，一笔给多核启动，一笔给手机休眠。两笔都只有一个特点：把「明明不用做的事」删掉。</strong></p>
+<h2>问题：启动时，每个 CPU 都要巡视整个机房</h2>
+<p>微软的 Saurabh Sengar 在补丁里把问题描述得很干净：</p>
+<blockquote><code>workqueue_online_cpu()</code> 会遍历<strong>每一个</strong> worker pool，并且对<strong>绑定在其他 CPU 上的池</strong>也照拿 <code>wq_pool_attach_mutex</code>。对每个 CPU 都这么来一遍，绑定池的遍历就变成了启动时的二次复杂度。</blockquote>
+<p><code>workqueue_online_cpu()</code> 是内核在某个 CPU 上线（热插拔或开机时把别人拉起来）时调用的回调。原来的循环是「先把所有池过一遍，再判断这个池跟我有没有关系」——<strong>判断的成本已经付了，锁也已经拿了</strong>。</p>
+<p>改法很朴素：<strong>只走跟我有关的池。</strong></p>
+<pre><code class="c">scoped_guard(mutex, &amp;wq_pool_attach_mutex) {
+        for_each_cpu_worker_pool(pool, cpu)
+                rebind_workers(pool);
+
+        hash_for_each(unbound_pool_hash, bkt, pool, hash_node)
+                restore_unbound_workers_cpumask(pool, cpu);
+}</code></pre>
+<p>三个细节值得说：</p>
+<ul><li><code>for_each_cpu_worker_pool(pool, cpu)</code> 这个 per-CPU 迭代器<strong>天生会跳过 BH 池</strong>——原来那行 <code>if (pool-&gt;flags &amp; POOL_BH) continue;</code> 就不用写了。</li><li>原来要遍历的「所有未绑定池」，其实跟 <code>unbound_pool_hash</code> 里的是同一批（持 <code>wq_pool_mutex</code> 期间 hash 和 IDR 一致），所以直接走 hash 遍历。</li><li><strong>v2 才变成现在这样。</strong> v1 是在两个循环里各自拿放 <code>wq_pool_attach_mutex</code>；Tejun Heo 在评审时让把它提出来，用 <code>scoped_guard()</code> 一次性贯穿两个循环。所以最终 diff 只有 <strong>+5 / −10 行</strong>——比 v1 的 +8/−9 还小。</li></ul>
+<h2>实测：640 vCPU 的 Hyper-V 虚拟机</h2>
+<table><thead><tr><th>指标</th><th>改前</th><th>改后</th><th>变化</th></tr></thead><tbody><tr><td>池遍历（639 次上线）</td><td><strong>177.1 ms</strong></td><td><strong>4.8 ms</strong></td><td><strong>−172.3 ms</strong></td></tr><tr><td>每次上线开销</td><td>277 µs</td><td><strong>7.5 µs</strong></td><td>−97%</td></tr><tr><td><code>smp_init()</code></td><td><strong>1005 ms</strong></td><td><strong>830 ms</strong></td><td><strong>−175 ms</strong></td></tr></tbody></table>
+<p><code>smp_init()</code> 就是内核启动时把次级 CPU 一个个拉起来的那个函数。</p>
+<p><strong>为什么值得为一台 640 vCPU 的虚拟机改 5 行代码</strong>：因为这一项开销是<strong>随 CPU 数二次增长</strong>的。补丁说明最后一句是：开销随 CPU 数二次增长，<strong>机器越大省得越多</strong>——而核数只会一年比一年多。</p>
+<h2>这不是微软第一次来修这里</h2>
+<p><strong>同一作者、同一函数、上一轮已经进 7.4 了。</strong> 上一笔补丁叫 <code>workqueue: Skip redundant unbound updates during CPU bringup</code>，Tejun 直接 applied 到 <code>wq/for-7.4-fixes</code>。</p>
+<p>它解决的是另一段冗余：在 <code>workqueue_init_topology()</code> 之前，所有 CPU 共用同一个 SYSTEM pod（覆盖全部 possible CPU），所以未绑定工作队列的 effective cpumask 和 per-pod cpumask <strong>本来就是一样的</strong>，每次 CPU 上线去更新一次纯属白做——但在那之前每上线一个 CPU 都会遍历 640 个 possible CPU × 8 个 unbound workqueue，合计 <strong>3,271,680 次 <code>unbound_wq_update_pwq()</code> 调用</strong>。</p>
+<table><thead><tr><th>指标</th><th>改前</th><th>改后</th><th>变化</th></tr></thead><tbody><tr><td><code>smp_init()</code>（v7.3 内核，同台 640 vCPU VM）</td><td><strong>2008 ms</strong></td><td><strong>1054 ms</strong></td><td><strong>−47.5%</strong></td></tr></tbody></table>
+<p><strong>两轮加起来：2008 ms → 830 ms，一个 640 vCPU 的 VM 光是 smp_init 就省了一秒多。</strong> 而且两轮都是「这个操作本来就是 no-op，所以别做了」——<strong>不是优化算法，是删掉不必要的重复</strong>。</p>
+<h2>同一批拉取里的第二笔：Pixel 9 的休眠</h2>
+<p>来自 Google 的 Samuel Wu，标题也在说同一件事：<code>workqueue: Skip non-freezable workqueues in freeze and thaw</code>。</p>
+<p>道理一样：<code>wq_adjust_max_active()</code> 对<strong>不带 <code>WQ_FREEZABLE</code> 标志</strong>的工作队列本来就是 no-op（它们的 <code>saved_max_active</code>/<code>saved_min_active</code> 从不变化），但 freeze 和 thaw <strong>两个</strong>路径都要为链上每个 wq 拿一次 <code>wq-&gt;mutex</code> 再调它。既白做，还增加锁竞争。</p>
+<p>改动就是两处 4 行：</p>
+<pre><code class="c">if (!(wq-&gt;flags &amp; WQ_FREEZABLE))
+        continue;</code></pre>
+<p>效果（Pixel 9，v7.3 内核）：<strong><code>thaw_processes</code> 延迟在系统休眠时稳定降 4~5%，约 0.7 ms。</strong></p>
+<p><strong>这条对普通用户的体感意义可能比那 175 ms 更大</strong>——休眠唤醒是天天发生的事，而且 0.7 ms 是每次挂起/恢复都要交的固定税。</p>
+<h2>我的判断</h2>
+<p><strong>这条新闻的正确定位是「一句大实话」：内核启动慢，很多时候不是算法不行，是代码替每个 CPU 都做了一遍对它自己无效的事。</strong></p>
+<p>三个值得记住的点：</p>
+<ol><li><strong>二次复杂度往往藏在「先遍历全体、再筛选」的写法里。</strong> 把判别条件写在循环体外，用正确的迭代器（<code>for_each_cpu_worker_pool</code> 自带跳过 BH 池），复杂度就掉回线性。这跟 2026 年那一串「8~21% 提升大目录列举」「18x 的 landlock 优化」是同一类活。</li><li><strong>Tejun Heo 的评审意见是全文技术含量最高的一步</strong>：把 mutex 从「每个循环各一次」变成 <code>scoped_guard()</code> 一次贯穿——<strong>锁的粒度不是越多越好，覆盖范围越连贯越好</strong>。</li><li><strong>微软两年内连修两轮，都是自己 VM 场景下的实测数据</strong>（640 vCPU Hyper-V guest）。<strong>这类补丁的驱动力从来不是社区情怀，是云厂商自己的开机队列</strong>——但省下来的时间，全世界用同等核数的人都拿到。</li></ol>
+<p><strong>如果你在跑大核数服务器或高 vCPU 虚拟机，Linux 7.5 值得为一个「启动快 0.2 秒」而升级吗？</strong> 单独看 175 ms 不值。但跟 7.4 那 954 ms 合起来看，<strong>一台机器每次开机少等一秒多</strong>，批量重启/弹性扩容时就是实打实的差别。</p>
+<h2>参考</h2>
+<ul><li><a href="https://www.phoronix.com/news/Linux-7.5-Workqueue" target="_blank" rel="noopener noreferrer">Phoronix：Microsoft Helps Optimize Linux Boot Process For Many-Core Systems</a>（Michael Larabel，2026-12-26）</li><li>[PATCH v2] workqueue: Skip unrelated pools in workqueue_online_cpu()（Saurabh Sengar，2026-12-08，含 v1→v2 diff）</li><li>[PATCH] workqueue: Skip redundant unbound updates during CPU bringup（同作者，已进 <code>wq/for-7.4-fixes</code>）</li><li>[PATCH] workqueue: Skip non-freezable workqueues in freeze and thaw（Samuel Wu，2026-11-15，Tejun Heo：Applied to wq/for-7.5）</li></ul>
+    <aside class="cross-ref" style="margin:40px 0 8px;padding:18px 20px;border:1px solid var(--border,#e5e7eb);border-radius:10px;background:var(--bg-soft,#fafafa);font-size:14px;line-height:1.9;color:var(--text-muted,#555);">
+      <p style="margin:0 0 6px;font-weight:600;color:var(--text,#222);">📌 本文同步发布于</p>
+      <p style="margin:0;">微信公众号 <strong>LeisureLinux</strong> ｜ B站视频频道 <a href="https://space.bilibili.com/517298151" target="_blank" rel="noopener">LeisureLinux</a> （图文深度版与视频版同步更新）</p>
+    </aside>
+
+      </div>
+    </article>
+
+    <!-- 京东购买卡片（CPS 推广，带商品图） -->
+    <div class="buy-card buy-card-prod">
+      <a class="buy-prod-img" href="https://u.jd.com/4DxNxMi" target="_blank" rel="nofollow noopener sponsored" aria-hidden="true" tabindex="-1"><img src="https://freelamp.com/jd-aohan-xiaomi.jpg" alt="农合天下 内蒙古赤峰敖汉黄小米 五谷杂粮 5斤" loading="lazy" decoding="async"></a>
+      <div class="buy-info">
+        <span class="buy-label">支持作者</span>
+        <div class="buy-text">本文有帮助？可看看下方这款相关商品，通过京东下单给作者一点小支持。</div>
+        <div class="buy-prod-title">农合天下 内蒙古赤峰敖汉黄小米 五谷杂粮 5斤</div>
+      </div>
+      <a class="buy-btn" href="https://u.jd.com/4DxNxMi" target="_blank" rel="nofollow noopener sponsored">京东购买 ↗</a>
+    </div>
+
+
+    <!-- 社交媒体分享栏：文章结尾、评论区上方（品牌小图标） -->
+    <div class="share-bar">
+      <button type="button" class="share-btn ico-wx" onclick="shareWechat()" title="微信扫码分享" aria-label="分享到微信">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .718-.098 11.223 11.223 0 0 0 2.836.379c.276 0 .543-.027.811-.05-.03-.21-.049-.424-.049-.642 0-3.893 3.567-7.05 7.964-7.05.158 0 .313.012.469.02C17.367 5.119 13.484 2.188 8.691 2.188zm-2.51 4.925c.653 0 1.182.523 1.182 1.168 0 .645-.529 1.168-1.182 1.168-.653 0-1.182-.523-1.182-1.168 0-.645.529-1.168 1.182-1.168zm5.925 0c.653 0 1.182.523 1.182 1.168 0 .645-.529 1.168-1.182 1.168-.653 0-1.182-.523-1.182-1.168 0-.645.529-1.168 1.182-1.168zM20.985 12.242c0 3.542-3.319 6.414-7.414 6.414-.72 0-1.416-.09-2.064-.256a.63.63 0 0 0-.524.07l-1.386.81a.28.28 0 0 1-.122.04.215.215 0 0 1-.212-.215c0-.052.021-.104.035-.154l.285-1.079a.43.43 0 0 0-.156-.485C8.082 16.811 7.1 15.548 7.1 14.057c0-3.542 3.319-6.414 7.414-6.414 4.095 0 6.471 2.872 6.471 6.414zm-2.894-.646c-.476 0-.862-.382-.862-.852 0-.47.386-.852.862-.852.476 0 .862.382.862.852 0 .47-.386.852-.862.852zm-3.517 0c-.476 0-.862-.382-.862-.852 0-.47.386-.852.862-.852.476 0 .862.382.862.852 0 .47-.386.852-.862.852z"/></svg>
+      </button>
+      <button type="button" class="share-btn ico-weibo" onclick="openShare('https://service.weibo.com/share/share.php?url='+encodeURIComponent(SHARE.url)+'&title='+encodeURIComponent(SHARE.title))" title="分享到微博" aria-label="分享到微博">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M10.996 1.885c-4.944.047-9.071 3.731-9.993 8.484-.984 5.069 3.143 9.193 8.787 9.193 4.832 0 8.752-3.375 9.755-7.884.505-2.274.05-4.487-1.537-6.033-1.37-1.336-3.36-1.947-5.506-1.761h-1.506zM9.173 16.142c-3.227.013-5.84-1.826-5.84-4.107 0-2.281 2.614-4.119 5.84-4.107 3.227.011 5.84 1.849 5.84 4.13 0 2.281-2.613 4.071-5.84 4.084zm0-1.554c2.42.011 4.38-1.14 4.38-2.546 0-1.406-1.96-2.548-4.38-2.548-2.42 0-4.38 1.142-4.38 2.548 0 1.406 1.96 2.535 4.38 2.546zm0-3.826c1.091 0 1.975.573 1.975 1.28s-.884 1.28-1.975 1.28-1.975-.573-1.975-1.28.884-1.28 1.975-1.28zm4.631-5.902c-1.396-.527-1.093-2.264.411-2.348 1.504-.084 2.331 1.546.913 2.213-.354.166-.763.225-1.324.135zm-1.324 1.544c2.279.15 3.536 1.782 2.829 3.549-.707 1.768-3.195 2.484-5.475 2.335-2.279-.15-3.536-1.782-2.829-3.549.708-1.768 3.196-2.484 5.475-2.335zM14.972 3.394c.694.055 1.224.223 1.59.504.366.28.502.651.407 1.112-.095.461-.489.648-.783.701-.295.054-.747-.014-1.356-.203-.609-.188-.799-.642-.569-1.361.23-.72.447-1.065.711-1.002zm-3.977.238c-2.273.022-4.576 1.112-6.205 2.827-1.319 1.388-2.102 3.085-2.178 4.88-.077 1.795.585 3.617 1.738 5.124 1.153 1.506 2.841 2.511 4.709 2.858 1.868.348 3.876-.042 5.533-1.065 1.656-1.022 2.884-2.559 3.421-4.369.537-1.81.417-3.791-.211-5.344-.629-1.554-1.846-2.832-3.476-3.602-1.233-.583-2.549-.847-3.834-.841z"/></svg>
+      </button>
+      <button type="button" class="share-btn ico-x" onclick="openShare('https://twitter.com/intent/tweet?text='+encodeURIComponent(SHARE.title+' '+SHARE.url))" title="分享到 X" aria-label="分享到 X">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
+      </button>
+    </div>
+
+    <!-- giscus 点评（GitHub Discussions 驱动） -->
+    <section class="post-comments" id="comments">
+      <div class="comments-head">
+        <h2 class="comments-title">点评与讨论</h2>
+        <span class="comments-badge">GITHUB 账号登录</span>
+      </div>
+      <p class="comments-sub">有疑问、有补充、有不同看法？欢迎留下你的点评，一起把技术聊透。👇</p>
+      <div class="giscus" id="giscus">
+        <script src="https://giscus.app/client.js"
+          data-repo="LeisureLinux/lore"
+          data-repo-id="R_kgDOTpxbbg"
+          data-category="General"
+          data-category-id="DIC_kwDOTpxbbs4DCp0C"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+        </script>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+
+      <!-- 腾讯云 WorkBuddy CPS footer 推广条 -->
+      <div style="max-width:640px;margin:0 auto 22px;padding:12px 16px;border:1px solid #E5E7EB;border-radius:12px;background:#F9FAFB;display:flex;align-items:center;gap:12px;">
+        <a href="https://cloud.tencent.com/act/cps/redirect?redirect=6871&amp;cps_key=67b706032429841cde38a5f27b3aca89&amp;from=console&amp;cps_promotion_id=103055" target="_blank" rel="nofollow noopener sponsored" aria-hidden="true" tabindex="-1"><img src="https://freelamp.com/workbuddy-logo.jpg" alt="" loading="lazy" decoding="async" style="width:44px;height:44px;border-radius:10px;object-fit:cover;flex-shrink:0;"></a>
+        <a href="https://cloud.tencent.com/act/cps/redirect?redirect=6871&amp;cps_key=67b706032429841cde38a5f27b3aca89&amp;from=console&amp;cps_promotion_id=103055" target="_blank" rel="nofollow noopener sponsored" title="【腾讯云】WorkBuddy 全场景 AI 办公工作台，团队旗舰版低至198元/月" style="flex:1;min-width:0;color:#374151;text-decoration:none;font-size:13px;font-weight:600;line-height:1.55;text-align:left;">【腾讯云】WorkBuddy 全场景 AI 办公工作台，团队旗舰版低至198元/月</a>
+        <a href="https://cloud.tencent.com/act/cps/redirect?redirect=6871&amp;cps_key=67b706032429841cde38a5f27b3aca89&amp;from=console&amp;cps_promotion_id=103055" target="_blank" rel="nofollow noopener sponsored" style="flex-shrink:0;padding:6px 14px;border-radius:999px;background:#059669;color:#fff;font-size:12px;font-weight:600;text-decoration:none;">了解详情 ↗</a>
+      </div>
+
+      <p>© 2026 LeisureLinux · <a href="https://github.com/LeisureLinux/lore">GitHub</a> · <a href="/about-freelamp.html">关于 FreeLAMP</a> · <a href="/rss.xml">RSS 订阅</a> · <a href="/leisurelinux.html">LeisureLinux</a></p>
+      <p style="margin-top: 8px; font-size: 12px;">本文以 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> 协议开源</p>
+      <!-- 备案号占位:ICP 备案已按要求移除;需要时在此处加回 <p class="beian">…</p>
+      公安备案号待补充:把下方链接里的 recordcode 与文案替换成实际值
+      <a href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=待补充" target="_blank" rel="nofollow" style="margin-left: 12px;">沪公网安备 待补充号</a>
+      -->
+    </div>
+  </footer>
+
+  <script>
+    var SHARE = {
+      url: "https://freelamp.com/articles/2026-12-27_linux-7-5-workqueue-quadratic-boot/",
+      title: "2026-12-27_linux-7-5-workqueue-quadratic-boot"
+    };
+    function openShare(u) { window.open(u, '_blank', 'noopener,width=680,height=560'); }
+    function shareWechat() { window.open('https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=10&data=' + encodeURIComponent(SHARE.url), 'wechat_qr', 'width=380,height=420,noopener'); }
+  </script>
+</body>
+</html>
