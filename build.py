@@ -157,10 +157,10 @@ JD_BUY_IMG = "https://freelamp.com/jd-aohan-xiaomi.jpg"
 
 # ================= 腾讯云 CPS 广告位（可选） =================
 # 在每篇文章正文第一个 </blockquote> 后插入推广横幅；TC_AD_URL 留空则全文不插入。
-TC_AD_URL = "https://curl.qcloud.com/P0rebqgV"
-TC_AD_TITLE = "【腾讯云】2核2G4M 服务器新客99元/年起"
-# 横幅物料：仓库根目录 tc-promotion-banner-1200x400.png，经 static_files 复制到 docs/
-TC_AD_IMG = "https://freelamp.com/tc-promotion-banner-1200x400.png"
+TC_AD_URL = "https://curl.qcloud.com/CLArXgk8"
+TC_AD_TITLE = "【腾讯云】Lighthouse助力跨境电商业务扬帆出海"
+# 横幅物料：仓库根目录 tc-promotion-banner-crossborder-1340x640.png，经 static_files 复制到 docs/
+TC_AD_IMG = "https://freelamp.com/tc-promotion-banner-crossborder-1340x640.png"
 
 
 def jd_buy_html(url: str, title: str = "", img: str = "") -> str:
@@ -1996,7 +1996,8 @@ def main():
         "leisurelinux-qrcode.jpeg",  # LeisureLinux 公众号关注二维码
         "jd_root.txt",  # 京东联盟域名验证
         "jd-aohan-xiaomi.jpg",  # 京东购买卡片商品图（农合天下敖汉黄小米）
-        "tc-promotion-banner-1200x400.png",  # 腾讯云 CPS 推广横幅（双十一大促）
+        "tc-promotion-banner-1200x400.png",  # 腾讯云 CPS 推广横幅（双十一大促，旧物料备份）
+        "tc-promotion-banner-crossborder-1340x640.png",  # 腾讯云 CPS 推广横幅（跨境电商专属特惠）
         "workbuddy-logo.jpg",  # 腾讯云 WorkBuddy CPS footer 推广条 logo
         "void-install.sh",      # Void live CD 一键安装入口（freelamp.com/void-install.sh）
         # 可在此添加其他验证文件，如：
