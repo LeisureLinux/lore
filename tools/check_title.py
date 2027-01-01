@@ -193,7 +193,7 @@ CORE = {
     "hakios", "stalwart", "php2shell", "ipfs", "freerdp", "gitbook",
     "farland", "xrdp", "wayvnc", "wrdp", "ironrdp",
     "swarmholler", "ator", "annas archive", "anna’s archive", "libgen", "scry",
-    "anacron", "agent-wechat", "37signals", "basecamp", "ntp", "chrony", "ptp", "blooddesk", "blood", "gnu hurd", "hurd", "md5", "sha-1", "sha-0", "shattered", "icao", "国际民航组织", "emrtd", "中国护照", "电子护照", "国内某头部股份行", "dark web informer", "darkwebinformer", "rezee",
+    "anacron", "foxit", "agent-wechat", "37signals", "basecamp", "ntp", "chrony", "ptp", "blooddesk", "blood", "gnu hurd", "hurd", "md5", "sha-1", "sha-0", "shattered", "icao", "国际民航组织", "emrtd", "中国护照", "电子护照", "国内某头部股份行", "dark web informer", "darkwebinformer", "rezee",
     "darkforums", "pwnforums", "mybb", "dlresv", "knox",
     "windowsupdate", "microsoft", "apple", "oracle", "meta", "opencl", "freecad", "llm", "ollama", "vllm", "polyproto", "rss", "atom", "pppoe", "pfsense", "wireshark", "teamviewer", "hashicorp", "澳大利亚邮政", "australia post",
     "mesa", "wayland-security", "pipewire", "wireguard-go", "tpm",
