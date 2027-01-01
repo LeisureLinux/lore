@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NTP 怎么对齐时间：四个时间戳、stratum，和 2027 年要废掉的闰秒 | FreeLAMP.com</title>
+  <meta name="description" content="从 Belgavi.AI Lab 的 NTP 科普出发补足深度：四个时间戳 T1–T4 给 δ=(T4−T1)−(T3−T2) 与 θ=((T2−T1)+(T3−T4))/2，唯一假设是往返延迟对称——靠 clock filter（最小延迟样本）与 RFC 5905 的…">
+  <meta name="keywords" content="NTP, chrony, PTP, 闰秒, 时间同步, TrueTime">
+  <meta name="author" content="LeisureLinux">
+  <meta name="date" content="2026-12-31">
+  <link rel="canonical" href="https://freelamp.com/articles/2026-12-31_ntp-clock-sync-leap-second-abolished/">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+
+  <link rel="alternate" type="application/rss+xml" title="FreeLAMP.com RSS 订阅" href="/rss.xml">
+  <!-- Open Graph：文章页 -->
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="NTP 怎么对齐时间：四个时间戳、stratum，和 2027 年要废掉的闰秒">
+  <meta property="og:description" content="从 Belgavi.AI Lab 的 NTP 科普出发补足深度：四个时间戳 T1–T4 给 δ=(T4−T1)−(T3−T2) 与 θ=((T2−T1)+(T3−T4))/2，唯一假设是往返延迟对称——靠 clock filter（最小延迟样本）与 RFC 5905 的…">
+  <meta property="og:url" content="https://freelamp.com/articles/2026-12-31_ntp-clock-sync-leap-second-abolished/">
+  <meta property="og:image" content="https://freelamp.com/tc-promotion-banner-1200x400.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675">
+  <meta property="og:site_name" content="FreeLAMP.com">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="article:published_time" content="2026-12-31">
+  <meta property="article:modified_time" content="2026-12-31">
+  <meta property="article:author" content="LeisureLinux">
+  <meta property="article:section" content="NTP">
+  <meta property="article:tag" content="NTP">
+  <meta property="article:tag" content="chrony">
+  <meta property="article:tag" content="PTP">
+  <meta property="article:tag" content="闰秒">
+  <meta property="article:tag" content="时间同步">
+  <meta property="article:tag" content="TrueTime">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="NTP 怎么对齐时间：四个时间戳、stratum，和 2027 年要废掉的闰秒">
+  <meta name="twitter:description" content="从 Belgavi.AI Lab 的 NTP 科普出发补足深度：四个时间戳 T1–T4 给 δ=(T4−T1)−(T3−T2) 与 θ=((T2−T1)+(T3−T4))/2，唯一假设是往返延迟对称——靠 clock filter（最小延迟样本）与 RFC 5905 的…">
+  <meta name="twitter:image" content="https://freelamp.com/tc-promotion-banner-1200x400.png">
+  <meta name="twitter:site" content="@LeisureLinux">
+  <meta name="twitter:creator" content="@LeisureLinux">
+
+  <!-- JSON-LD：TechArticle 结构化数据（SEO 核心） -->
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "NTP 怎么对齐时间：四个时间戳、stratum，和 2027 年要废掉的闰秒",
+  "description": "NTP 怎么对齐时间：四个时间戳、stratum，和 2027 年要废掉的闰秒  一手核对：Belgavi.AI Lab 的科普原文https://aicassindra.com/blogs/networking/net_ntp.html（2026-07-09）、RFC 5905、Linux 内核 include/linux/timex.h、chrony 文档、CGPM 第 28 届大会 Reso",
+  "datePublished": "2026-12-31",
+  "dateModified": "2026-12-31",
+  "author": {
+    "@type": "Organization",
+    "name": "FreeLAMP.com",
+    "url": "https://freelamp.com/about-freelamp.html"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "FreeLAMP.com",
+    "url": "https://freelamp.com",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://freelamp.com/favicon.ico"
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://freelamp.com/articles/2026-12-31_ntp-clock-sync-leap-second-abolished/"
+  },
+  "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "proficiencyLevel": "Expert",
+  "inLanguage": "zh-CN",
+  "keywords": "NTP, chrony, PTP, 闰秒, 时间同步, TrueTime",
+  "about": [
+    "NTP",
+    "chrony",
+    "PTP",
+    "闰秒",
+    "时间同步"
+  ],
+  "image": [
+    "https://freelamp.com/tc-promotion-banner-1200x400.png"
+  ]
+}
+  </script>
+
+  <!-- JSON-LD：BreadcrumbList 面包屑（由 json.dumps 生成，避免引号破坏） -->
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "FreeLAMP.com",
+      "item": "https://freelamp.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "NTP 怎么对齐时间：四个时间戳、stratum，和 2027 年要废掉的闰秒",
+      "item": "https://freelamp.com/articles/2026-12-31_ntp-clock-sync-leap-second-abolished/"
+    }
+  ]
+}
+  </script>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      background: #F9FAFB; color: #374151; line-height: 1.75;
+    }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 24px; }
+    
+    nav {
+      background: #fff; border-bottom: 1px solid #E5E7EB;
+      padding: 12px 0; position: sticky; top: 0; z-index: 10;
+    }
+    nav .container { display: flex; align-items: center; justify-content: space-between; }
+    nav a { color: #059669; text-decoration: none; font-weight: 600; font-size: 14px; }
+    nav .brand { font-weight: 800; color: #111827; font-size: 15px; text-decoration: none; }
+    
+    .post-header { padding: 48px 0 32px; border-bottom: 1px solid #E5E7EB; margin-bottom: 32px; }
+    .post-date { font-size: 13px; color: #9CA3AF; font-weight: 600; letter-spacing: 1px; margin-bottom: 12px; }
+    .post-title { font-size: 28px; font-weight: 900; color: #111827; line-height: 1.3; letter-spacing: -0.5px; margin-bottom: 16px; }
+    .post-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .post-tags a {
+      background: #ECFDF5; color: #059669; padding: 3px 10px;
+      border-radius: 4px; font-size: 12px; font-weight: 600; text-decoration: none;
+    }
+    .post-tags a:hover { background: #D1FAE5; }
+    
+    .post-content { padding-bottom: 48px; }
+    .post-content h2 {
+      font-size: 22px; font-weight: 800; color: #111827;
+      margin: 40px 0 16px; padding-bottom: 8px;
+      border-bottom: 2px solid #059669;
+    }
+    .post-content h3 {
+      font-size: 17px; font-weight: 700; color: #111827;
+      margin: 28px 0 12px;
+    }
+    .post-content h4 {
+      font-size: 15px; font-weight: 700; color: #374151;
+      margin: 20px 0 10px;
+    }
+    .post-content p { margin-bottom: 16px; font-size: 15px; line-height: 1.9; }
+    .post-content ul, .post-content ol { margin: 0 0 16px 24px; }
+    .post-content li { margin-bottom: 8px; font-size: 15px; line-height: 1.8; }
+    .post-content strong { color: #059669; }
+    .post-content code {
+      background: #F3F4F6; color: #1F2937; padding: 2px 6px;
+      border-radius: 4px; font-size: 13px; font-family: 'SF Mono', Consolas, Monaco, monospace;
+    }
+    .post-content pre {
+      background: #1E293B; color: #E2E8F0; padding: 16px 20px;
+      border-radius: 8px; overflow-x: auto; margin-bottom: 20px;
+      font-size: 13px; line-height: 1.6;
+    }
+    .post-content pre code {
+      background: none; color: inherit; padding: 0; font-size: inherit;
+    }
+    .post-content table {
+      width: 100%; border-collapse: collapse; margin-bottom: 20px;
+      font-size: 13px;
+    }
+    .post-content th {
+      background: #059669; color: #fff; padding: 10px 12px;
+      text-align: left; font-weight: 700;
+    }
+    .post-content td {
+      padding: 8px 12px; border-bottom: 1px solid #E5E7EB;
+    }
+    .post-content tr:nth-child(even) td { background: #F9FAFB; }
+    .post-content blockquote {
+      border-left: 4px solid #059669; background: #ECFDF5;
+      padding: 12px 20px; margin: 0 0 20px; border-radius: 0 8px 8px 0;
+    }
+    .post-content hr { border: none; border-top: 1px solid #E5E7EB; margin: 32px 0; }
+    
+    .buy-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      margin: 8px 0 24px; padding: 16px 20px;
+      background: #FFF7F7; border: 1px solid #FFD9D9; border-radius: 12px;
+    }
+    .buy-card .buy-label { color: #E6373A; font-weight: 600; font-size: 13px; }
+    .buy-card .buy-text { color: #6B7280; font-size: 13px; line-height: 1.6; margin-top: 4px; }
+    .buy-card .buy-btn {
+      flex-shrink: 0; display: inline-block; background: #E6373A; color: #fff;
+      padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: 600;
+      text-decoration: none; white-space: nowrap;
+    }
+    .buy-card .buy-btn:hover { background: #cf2c2f; }
+    .buy-card.buy-card-prod { align-items: stretch; }
+    .buy-prod-img {
+      flex-shrink: 0; display: block; width: 92px; height: 92px;
+      border-radius: 8px; overflow: hidden; border: 1px solid #FFD9D9;
+      background: #fff;
+    }
+    .buy-prod-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .buy-info { flex: 1; min-width: 0; }
+    .buy-card .buy-prod-title {
+      margin-top: 6px; color: #111827; font-size: 13px; font-weight: 600;
+      line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical; overflow: hidden;
+    }
+    @media (max-width: 520px) {
+      .buy-card.buy-card-prod { flex-wrap: wrap; }
+      .buy-card.buy-card-prod .buy-btn { width: 100%; text-align: center; }
+    }
+    .tc-ad { margin: 20px 0 24px; }
+    .tc-ad .tc-ad-label {
+      display: block; text-align: right; font-size: 11px;
+      color: #9CA3AF; line-height: 1; margin-bottom: 3px;
+    }
+    .tc-ad a { display: block; border-radius: 8px; overflow: hidden; }
+    .tc-ad a:hover { opacity: 0.92; }
+    .tc-ad img {
+      width: 100%; height: auto; display: block;
+      border: 1px solid #E5E7EB; border-radius: 8px; background: #fff;
+    }
+    .share-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+      padding: 22px 0 26px; margin-top: 8px;
+      border-top: 1px dashed #E5E7EB;
+    }
+    .share-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 44px; height: 44px; border-radius: 50%;
+      border: none; cursor: pointer; padding: 0;
+      color: #fff; transition: transform .15s ease, box-shadow .15s ease;
+      box-shadow: 0 2px 6px rgba(0,0,0,.14);
+    }
+    .share-btn:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,.20); }
+    .share-btn:active { transform: translateY(-1px); }
+    .share-btn svg { width: 24px; height: 24px; fill: #fff; }
+    .ico-wx { background: #07C160; }
+    .ico-weibo { background: #E6162D; }
+    .ico-x { background: #000; }
+
+    .post-comments {
+      margin-top: 40px; padding: 28px 28px 40px;
+      border: 1px solid #D1FAE5; border-radius: 16px;
+      background: #FFFFFF; box-shadow: 0 4px 24px rgba(5,150,105,0.08);
+    }
+    .comments-head {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 6px;
+    }
+    .comments-head .comments-badge {
+      font-size: 12px; font-weight: 800; color: #fff; background: #059669;
+      padding: 3px 10px; border-radius: 999px; letter-spacing: .5px;
+    }
+    .comments-title {
+      font-size: 20px; font-weight: 900; color: #059669;
+      margin: 0;
+    }
+    .comments-sub {
+      font-size: 13px; color: #6B7280; margin-bottom: 20px;
+      padding-bottom: 16px; border-bottom: 1px solid #E5E7EB;
+    }
+    .giscus { min-height: 320px; }
+
+    footer {
+      text-align: center; padding: 32px 0; color: #9CA3AF;
+      font-size: 13px; border-top: 1px solid #E5E7EB;
+    }
+    footer a { color: #059669; text-decoration: none; }
+  </style>
+  <!-- 百度统计（异步加载，不阻塞渲染） -->
+  <script>
+  var _hmt = _hmt || [];
+  (function() {
+    var hm = document.createElement("script");
+    hm.src = "https://hm.baidu.com/hm.js?aa427f018a2cbb4f12e8b81eda96de51";
+    var s = document.getElementsByTagName("script")[0];
+    s.parentNode.insertBefore(hm, s);
+  })();
+  </script>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a class="brand" href="/">FreeLAMP.com 像风一样自由</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <article itemscope itemtype="https://schema.org/TechArticle">
+      <div class="post-header">
+        <div class="post-date" itemprop="datePublished" content="2026-12-31">2026-12-31</div>
+        <h1 class="post-title" itemprop="headline">NTP 怎么对齐时间：四个时间戳、stratum，和 2027 年要废掉的闰秒</h1>
+        <div class="post-tags"><a itemprop="keywords" href="/tags/NTP/">NTP</a><a itemprop="keywords" href="/tags/chrony/">chrony</a><a itemprop="keywords" href="/tags/PTP/">PTP</a><a itemprop="keywords" href="/tags/%E9%97%B0%E7%A7%92/">闰秒</a><a itemprop="keywords" href="/tags/%E6%97%B6%E9%97%B4%E5%90%8C%E6%AD%A5/">时间同步</a><a itemprop="keywords" href="/tags/TrueTime/">TrueTime</a></div>
+        <meta itemprop="author" content="LeisureLinux">
+        <meta itemprop="license" content="https://creativecommons.org/licenses/by-sa/4.0/">
+      </div>
+
+      <div class="post-content" itemprop="articleBody">
+<blockquote>一手核对：<a href="https://aicassindra.com/blogs/networking/net_ntp.html" target="_blank" rel="noopener noreferrer">Belgavi.AI Lab 的科普原文</a>（2026-07-09）、RFC 5905、Linux 内核 <code>include/linux/timex.h</code>、chrony 文档、CGPM 第 28 届大会 Resolution 5 (2026)、IERS Bulletin C。</blockquote>
+    <!-- 腾讯云 CPS 推广横幅 -->
+    <div class="tc-ad">
+      <span class="tc-ad-label">推广</span>
+      <a href="https://curl.qcloud.com/CLArXgk8" target="_blank" rel="nofollow noopener sponsored" title="【腾讯云】Lighthouse助力跨境电商业务扬帆出海">
+        <img src="https://freelamp.com/tc-promotion-banner-crossborder-1340x640.png" alt="【腾讯云】Lighthouse助力跨境电商业务扬帆出海" loading="lazy" decoding="async">
+      </a>
+    </div>
+
+<p><strong>这篇科普讲的三件事——stratum、offset、slewing——是对的，也是 NTP 的骨架。</strong> 但要把它们讲圆，得补上三个更重要的问题：</p>
+<ol><li><strong>offset 到底怎么算出来的？</strong>（那句「假设对称」一句话带过，但公式和假设的失效方式才是重点）</li><li><strong>为什么 Linux 只能「慢慢调」而不能「直接改」？</strong>（因为内核里就写着两个上限）</li><li><strong>闰秒没了这件事，对 NTP 意味着什么？</strong>（这是 2026 年的新消息，原文写于 7 月，还没赶上）</li></ol>
+<h2>一、四个时间戳，和一个「对称」的假设</h2>
+<p>客户端要同步，必须知道自己的钟和服务器差多少（<strong>offset</strong>）。但网络有延迟——你收到服务器的时间时，那时间已经「旧」了。</p>
+<p><strong>NTP 的办法是让两边各记两个时间：</strong></p>
+<table><thead><tr><th>时间</th><th>谁记的</th><th>含义</th></tr></thead><tbody><tr><td><strong>T1</strong></td><td>客户端</td><td>发出请求的时刻</td></tr><tr><td><strong>T2</strong></td><td>服务器</td><td>收到请求的时刻</td></tr><tr><td><strong>T3</strong></td><td>服务器</td><td>发出回复的时刻</td></tr><tr><td><strong>T4</strong></td><td>客户端</td><td>收到回复的时刻</td></tr></tbody></table>
+<p><strong>两个公式（RFC 5905 的定义）：</strong></p>
+<pre><code>round-trip delay  δ = (T4 − T1) − (T3 − T2)
+clock offset      θ = ((T2 − T1) + (T3 − T4)) / 2</code></pre>
+<p><strong>δ 就是「回程时间减服务器处理时间」</strong>，剩下全是网络；<strong>θ 假设去程和回程各占一半</strong>——所以公式里是除以 2。</p>
+<p><strong>这个「对称假设」是整个协议唯一脆弱的地方。</strong> 如果去程 40 ms、回程 10 ms，算出来的 θ 就偏了 15 ms。<strong>NTP 对此的应对有两条：</strong></p>
+<ul><li><strong>clock filter</strong>：<strong>不是采一次就算</strong>，而是多次采样，<strong>挑往返延迟最小的那个样本</strong>——因为延迟越小，不对称的空间越小。原文说的「拒掉坏样本」就是这一步。</li><li><strong>RFC 5905 的多阶段算法</strong>：<strong>clock filter → select（多源交叉，找出可靠的）→ cluster（剔除离群的）→ combine（加权合并）→ discipline（调整时钟）</strong>。<strong>你要是见过 <code>chronyc tracking</code> 里的 offset/<code>root delay</code>，那是这条流水线的输出。</strong></li></ul>
+<h2>二、stratum：为什么它是一个树</h2>
+<table><thead><tr><th>stratum</th><th>是什么</th></tr></thead><tbody><tr><td><strong>0</strong></td><td><strong>参考钟</strong>——原子钟、GPS、无线电授时。它不是「服务器」，是「时间源」</td></tr><tr><td><strong>1</strong></td><td>直接连着参考钟的服务器</td></tr><tr><td><strong>2</strong></td><td>从 stratum 1 同步的服务器</td></tr><tr><td>……</td><td>往下是树</td></tr></tbody></table>
+<p><strong>stratum 不过 15/16 也是有原因的</strong>：<strong>每跳一次都会引入误差</strong>，层数越多精度越差，而且<strong>层级也用来防环</strong>（A 跟 B、B 跟 A）。</p>
+<p><strong>每个高 stratum 的服务器都同时在给下游提供「它的不确定度」（root distance）</strong>——下游据此判断该信谁。<strong>这也解释了为什么你该配多个源</strong>：不是「为了快」，是<strong>为了能交叉验证——只有一个源时，你没有任何东西可以拿来自证它是不是错的。</strong></p>
+<h2>三、为什么是「slew」不是「step」：<strong>内核材料说了算</strong></h2>
+<p>原文讲得很清楚：<strong>直接跳时间（step）会让时间倒退或跳空</strong>，于是——</p>
+<ul><li><strong>时间戳乱序</strong>（日志里的先后对不上）</li><li><strong>持续时间变负数</strong>（测到的耗时是负的）</li><li><strong>基于时间的逻辑炸掉</strong></li></ul>
+<p><strong>所以 NTP 是「调速不只是调值」</strong>：把时钟的<strong>速率</strong>调快或调慢一点，让它自己追上（<strong>slew</strong>）。</p>
+<p><strong>但这事不是 ntpd/chrony 说了算——上限写在内核里。</strong> Linux <code>include/linux/timex.h</code>：</p>
+<pre><code class="c">#define MAXPHASE 500000000L  /* max phase error (ns) —— 500 ms */
+#define MAXFREQ  500000      /* max frequency error (ns/s) —— 500 ppm */</code></pre>
+<p><strong>两句话：</strong></p>
+<ol><li><strong>内核允许你调的频率是 ±500 ppm</strong>（也就是一天最多修正约 43 秒的偏差）；</li><li><strong>单靠 slew 能纠正的相位偏差上限是 500 ms</strong>（<code>MAXPHASE</code>）。</li></ol>
+<p><strong>超过 500 ms 怎么办？</strong> <strong>只能 step。</strong> 而<strong>chrony 的 <code>makestep</code> 就是管这个的</strong>：只在启动后的头几次更新里、且偏差大于阈值时才允许跳（文档示例 <code>makestep 0.1 3</code>）；<strong>运行久了绝不许跳</strong>。<strong>这就是「主板电池没电、时钟差了一小时」的场景要下手动的命令的原因。</strong></p>
+<h2>四、精度阶梯：NTP / PTP / TrueTime 各解决什么问题</h2>
+<table><thead><tr><th>方案</th><th>典型精度</th><th>怎么做到</th></tr></thead><tbody><tr><td><strong>NTP（公网）</strong></td><td>毫秒~几十毫秒</td><td>软件时间戳 + 多次采样过滤</td></tr><tr><td><strong>NTP（局域网 / chrony 硬件时间戳）</strong></td><td>亚毫秒~几十微秒</td><td>网卡硬件时间戳、更好的滤波</td></tr><tr><td><strong>PTP（IEEE 1588）</strong></td><td>亚微秒~纳秒</td><td><strong>硬件时间戳</strong> + 交换机/网卡的硬件辅助，逐跳校正</td></tr><tr><td><strong>TrueTime（Spanner）</strong></td><td>明说「不确定度」</td><td><strong>不是给你一个时刻，是给你一个区间</strong></td></tr></tbody></table>
+<p><strong>TrueTime 那一条是思路上的分水岭</strong>：<strong>与其假装时钟是准的，不如明确说「现在是 [X, Y] 之间」</strong>——然后<strong>用这个不确定性去做一致性决策</strong>（比如等这个区间过去再定序）。</p>
+<p><strong>而最新的一次 NTP 精度改进其实在 RFC 上</strong>：<strong>RFC 9769「NTP 交织模式」（2025 年 5 月）</strong>——让服务器可以等到真正把包发出去之后再填发送时间戳，从而去掉网卡/内核的发送延迟不确定性。<strong>这是 NTP 出现以来少见的精度更新。</strong></p>
+<h2>五、安全：时间是一个可被伪造的信任根</h2>
+<p><strong>为什么 NTP 值得当成攻击面看：</strong></p>
+<ul><li><strong>明文 UDP 123，无认证</strong>——中间人可以改时间戳</li><li><strong>时间倒退能做很多事</strong>：<strong>让过期的证书重新「有效」</strong>、让 token 不过期、<strong>造成日志证据错乱</strong></li><li><strong>NTP 反射放大</strong>（<code>monlist</code> 那类查询历史上被打成 DDoS 放大器）</li></ul>
+<p><strong>对策有三层：</strong></p>
+<table><thead><tr><th>机制</th><th>内容</th></tr></thead><tbody><tr><td><strong>NTS（RFC 8915，2020）</strong></td><td><strong>Network Time Security</strong>：先用 TLS 做密钥交换，再给 NTP 包加三种扩展字段做认证——<strong>防伪造、防重放</strong></td></tr><tr><td><strong>RFC 8573 的 MAC</strong></td><td>对称密钥的消息认证码（要预共享密钥，规模上不如 NTS）</td></tr><tr><td><strong>RFC 8633（BCP 对比）</strong></td><td>NTP 最佳实践：多源、别信单一服务器、注意远端的 stratum 与 root distance 等</td></tr></tbody></table>
+<p><strong>NTS 解决的痛点很实际</strong>：原文说的「攻击者把时钟拨回去，让过期证书被接受」——<strong>在公共 NTP 上这真的不需要任何特技。</strong> 现在 chrony 和 ntpd 都支持 NTS。</p>
+<h2>六、<strong>2026 年的硬新闻：闰秒要被废掉了</strong></h2>
+<p>原文写于 2026 年 7 月，那时「闰秒怎么 smear」还是标配话题。<strong>但 10 月 15 日，CGPM 第 28 届大会通过了 Resolution 5（2026）——废掉闰秒。</strong></p>
+<table><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td>决定</td><td><strong>UTC 连续化，2027-05-20 起生效</strong></td></tr><tr><td></td><td>`</td><td>UT1−UTC</td><td>` 上限从不小于 0.9 秒<strong>放宽到 3600 秒（1 小时）</strong></td></tr><tr><td>影响</td><td><strong>闰秒（含从未发生过、被评估为高风险「负闰秒」）不再引入</strong>；<strong>IERS 的 Bulletin C 公告机制在 2028 年 1 月后停止</strong>（IERS 的公告文本已预告 2028 年 1 月为最后一期）</td></tr><tr><td>为什么</td><td>估到 2035 年<strong>负闰秒</strong>概率升到 30%；<strong>从未实施过</strong>，被认为对关键基础设施风险很高；<strong>准备成本量级与千年虫相当</strong></td></tr></tbody></table>
+<p><strong>这对 NTP 的实际影响：</strong></p>
+<ul><li><strong>那套「leap smear」（把 1 秒摊到几小时里慢慢加）可以退役了</strong>——Google、AWS 等各家 smear 方式不一致造成的<strong>跨系统时间不一致</strong>也会消失</li><li><strong>23:59:60 这个「不存在的秒」</strong> 不再出现 → <strong>依赖它的解析、日志、调度逻辑可以拆掉</strong></li><li><strong>但过渡期要小心</strong>：<strong>2027-05-20 之后 IERS 还在发 Bulletin C 到 2028 年 1 月</strong>，软件得知道「不会再有了」而不是「一直没来」。</li></ul>
+<h2>七、运维该盯的三件事</h2>
+<pre><code class="bash">chronyc tracking          # 看 offset / drift / root distance / leap status
+chronyc sources -v        # 每个源的开销与可达性（^ * + - 之类标记）
+chronyc sourcestats -v    # 每个源的偏移估计与残差
+timedatectl show-timesync # systemd-timesyncd 视角</code></pre>
+<p><strong>三件事比命令行更重要：</strong></p>
+<ol><li><strong>至少两个、最好三个以上的源</strong>（多源才能交叉验证；只有一个源时你无从判断谁错）</li><li><strong>盯 offset 与 drift 的趋势</strong>，而不只是「同步成功没成功」——<code>chronyc tracking</code> 的 offset 一直在几十毫秒跳，说明网络/负载有问题，而不是「已经在同步了」</li><li><strong>在虚拟化/容器里要格外小心</strong>：guest 时钟受宿主机调度影响（<code>kvm-clock</code>、<code>hv_clock</code>），<strong>容器共用宿主机时钟却没有权限调</strong>——<strong>别在容器里跑 NTP 客户端</strong>，在宿主机同步一次</li></ol>
+<h2>我的判断</h2>
+<p><strong>这篇科普的价值在于「选对了三件事」</strong>：<strong>offset/delay 的四个时间戳、stratum 的层级、以及 slew 而不是 step</strong>。这三件事是 NTP 的全部骨架，作者讲得清楚、不绕。</p>
+<p><strong>但要把这套东西讲透，还差三块（我补上了）：</strong></p>
+<ol><li><strong>公式与它的脆弱点</strong>：<code>θ=((T2−T1)+(T3−T4))/2</code> 背后是「来回对称」假设，<strong>NTP 的全部工程质量都花在怎么在假设不成立时活下来</strong>（最小延迟采样、多源交叉、cluster）。</li><li><strong>内核限定的两个数字</strong>：<strong>±500 ppm 的频率调整 + 500 ms 的相位上限</strong>——<strong>这不是实现选择，是内核写死的</strong>，也是「为什么要 step」「为什么 chrony makestep」的根本原因。</li><li><strong>闰秒真要退场了。</strong> 原文还在教「smear 怎么避免不连续」，<strong>而 2027-05-20 之后 UTC 是连续的</strong>——<strong>一套为天文学妥协了几十年的机制，在 2026 年 10 月被投票关掉</strong>（代价是 <code>|UT1−UTC|</code> 放宽到 1 小时）。</li></ol>
+<p><strong>最后一句给运维</strong>：<strong>NTP 的故障里，「同步失败」占少数，「同步到一个错的时间」才要命。</strong> 因为看门狗只看 <code>timedatectl</code> 的 <code>synchronized: yes</code> 是看不出时间对不对的——<strong>要给偏移量本身加告警。</strong></p>
+<h2>参考</h2>
+<ul><li><a href="https://aicassindra.com/blogs/networking/net_ntp.html" target="_blank" rel="noopener noreferrer">How NTP Clock Synchronization Works: Stratum, Offset, Slewing</a>（Sandeep Belgavi，Belgavi.AI Lab，2026-07-09）</li><li><strong>RFC 5905</strong>：NTPv4 规范（2010，更新于 RFC 7822 / 8573 / 9109 / 9748 / 9769）；<strong>RFC 9769</strong>：NTP Interleaved Modes（2025-05）</li><li><strong>RFC 8915</strong>：Network Time Security for NTP（2020）；<strong>RFC 8633</strong>：NTP 最佳实践（2019）；RFC 8573：NTP MAC</li><li>Linux 内核 <a href="https://github.com/torvalds/linux/blob/master/include/linux/timex.h" target="_blank" rel="noopener noreferrer"><code>include/linux/timex.h</code></a>：<code>MAXPHASE 500000000L</code>（500 ms）、<code>MAXFREQ 500000</code>（500 ppm）</li><li>chrony 文档：<code>makestep</code>（启动时按阈值跳）、<code>maxslewrate</code>、<code>minpoll/maxpoll</code>（默认 2^6=64s，最大 2^24）</li><li><strong>BIPM <a href="https://www.bipm.org/en/cgpm-2026/resolution-5" target="_blank" rel="noopener noreferrer">CGPM 第 28 届大会 Resolution 5 (2026)</a></strong>：UTC 连续化 2027-05-20 生效，<code>|UT1−UTC|</code> 上限 3600 秒</li><li>IERS Bulletin C 系列（公告闰秒与否；2028 年 1 月后停止发布）</li></ul>
+    <aside class="cross-ref" style="margin:40px 0 8px;padding:18px 20px;border:1px solid var(--border,#e5e7eb);border-radius:10px;background:var(--bg-soft,#fafafa);font-size:14px;line-height:1.9;color:var(--text-muted,#555);">
+      <p style="margin:0 0 6px;font-weight:600;color:var(--text,#222);">📌 本文同步发布于</p>
+      <p style="margin:0;">微信公众号 <strong>LeisureLinux</strong> ｜ B站视频频道 <a href="https://space.bilibili.com/517298151" target="_blank" rel="noopener">LeisureLinux</a> （图文深度版与视频版同步更新）</p>
+    </aside>
+
+      </div>
+    </article>
+
+    <!-- 京东购买卡片（CPS 推广，带商品图） -->
+    <div class="buy-card buy-card-prod">
+      <a class="buy-prod-img" href="https://u.jd.com/4DxNxMi" target="_blank" rel="nofollow noopener sponsored" aria-hidden="true" tabindex="-1"><img src="https://freelamp.com/jd-aohan-xiaomi.jpg" alt="农合天下 内蒙古赤峰敖汉黄小米 五谷杂粮 5斤" loading="lazy" decoding="async"></a>
+      <div class="buy-info">
+        <span class="buy-label">支持作者</span>
+        <div class="buy-text">本文有帮助？可看看下方这款相关商品，通过京东下单给作者一点小支持。</div>
+        <div class="buy-prod-title">农合天下 内蒙古赤峰敖汉黄小米 五谷杂粮 5斤</div>
+      </div>
+      <a class="buy-btn" href="https://u.jd.com/4DxNxMi" target="_blank" rel="nofollow noopener sponsored">京东购买 ↗</a>
+    </div>
+
+
+    <!-- 社交媒体分享栏：文章结尾、评论区上方（品牌小图标） -->
+    <div class="share-bar">
+      <button type="button" class="share-btn ico-wx" onclick="shareWechat()" title="微信扫码分享" aria-label="分享到微信">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .718-.098 11.223 11.223 0 0 0 2.836.379c.276 0 .543-.027.811-.05-.03-.21-.049-.424-.049-.642 0-3.893 3.567-7.05 7.964-7.05.158 0 .313.012.469.02C17.367 5.119 13.484 2.188 8.691 2.188zm-2.51 4.925c.653 0 1.182.523 1.182 1.168 0 .645-.529 1.168-1.182 1.168-.653 0-1.182-.523-1.182-1.168 0-.645.529-1.168 1.182-1.168zm5.925 0c.653 0 1.182.523 1.182 1.168 0 .645-.529 1.168-1.182 1.168-.653 0-1.182-.523-1.182-1.168 0-.645.529-1.168 1.182-1.168zM20.985 12.242c0 3.542-3.319 6.414-7.414 6.414-.72 0-1.416-.09-2.064-.256a.63.63 0 0 0-.524.07l-1.386.81a.28.28 0 0 1-.122.04.215.215 0 0 1-.212-.215c0-.052.021-.104.035-.154l.285-1.079a.43.43 0 0 0-.156-.485C8.082 16.811 7.1 15.548 7.1 14.057c0-3.542 3.319-6.414 7.414-6.414 4.095 0 6.471 2.872 6.471 6.414zm-2.894-.646c-.476 0-.862-.382-.862-.852 0-.47.386-.852.862-.852.476 0 .862.382.862.852 0 .47-.386.852-.862.852zm-3.517 0c-.476 0-.862-.382-.862-.852 0-.47.386-.852.862-.852.476 0 .862.382.862.852 0 .47-.386.852-.862.852z"/></svg>
+      </button>
+      <button type="button" class="share-btn ico-weibo" onclick="openShare('https://service.weibo.com/share/share.php?url='+encodeURIComponent(SHARE.url)+'&title='+encodeURIComponent(SHARE.title))" title="分享到微博" aria-label="分享到微博">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M10.996 1.885c-4.944.047-9.071 3.731-9.993 8.484-.984 5.069 3.143 9.193 8.787 9.193 4.832 0 8.752-3.375 9.755-7.884.505-2.274.05-4.487-1.537-6.033-1.37-1.336-3.36-1.947-5.506-1.761h-1.506zM9.173 16.142c-3.227.013-5.84-1.826-5.84-4.107 0-2.281 2.614-4.119 5.84-4.107 3.227.011 5.84 1.849 5.84 4.13 0 2.281-2.613 4.071-5.84 4.084zm0-1.554c2.42.011 4.38-1.14 4.38-2.546 0-1.406-1.96-2.548-4.38-2.548-2.42 0-4.38 1.142-4.38 2.548 0 1.406 1.96 2.535 4.38 2.546zm0-3.826c1.091 0 1.975.573 1.975 1.28s-.884 1.28-1.975 1.28-1.975-.573-1.975-1.28.884-1.28 1.975-1.28zm4.631-5.902c-1.396-.527-1.093-2.264.411-2.348 1.504-.084 2.331 1.546.913 2.213-.354.166-.763.225-1.324.135zm-1.324 1.544c2.279.15 3.536 1.782 2.829 3.549-.707 1.768-3.195 2.484-5.475 2.335-2.279-.15-3.536-1.782-2.829-3.549.708-1.768 3.196-2.484 5.475-2.335zM14.972 3.394c.694.055 1.224.223 1.59.504.366.28.502.651.407 1.112-.095.461-.489.648-.783.701-.295.054-.747-.014-1.356-.203-.609-.188-.799-.642-.569-1.361.23-.72.447-1.065.711-1.002zm-3.977.238c-2.273.022-4.576 1.112-6.205 2.827-1.319 1.388-2.102 3.085-2.178 4.88-.077 1.795.585 3.617 1.738 5.124 1.153 1.506 2.841 2.511 4.709 2.858 1.868.348 3.876-.042 5.533-1.065 1.656-1.022 2.884-2.559 3.421-4.369.537-1.81.417-3.791-.211-5.344-.629-1.554-1.846-2.832-3.476-3.602-1.233-.583-2.549-.847-3.834-.841z"/></svg>
+      </button>
+      <button type="button" class="share-btn ico-x" onclick="openShare('https://twitter.com/intent/tweet?text='+encodeURIComponent(SHARE.title+' '+SHARE.url))" title="分享到 X" aria-label="分享到 X">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
+      </button>
+    </div>
+
+    <!-- giscus 点评（GitHub Discussions 驱动） -->
+    <section class="post-comments" id="comments">
+      <div class="comments-head">
+        <h2 class="comments-title">点评与讨论</h2>
+        <span class="comments-badge">GITHUB 账号登录</span>
+      </div>
+      <p class="comments-sub">有疑问、有补充、有不同看法？欢迎留下你的点评，一起把技术聊透。👇</p>
+      <div class="giscus" id="giscus">
+        <script src="https://giscus.app/client.js"
+          data-repo="LeisureLinux/lore"
+          data-repo-id="R_kgDOTpxbbg"
+          data-category="General"
+          data-category-id="DIC_kwDOTpxbbs4DCp0C"
+          data-mapping="pathname"
+          data-strict="0"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+        </script>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+
+      <!-- 腾讯云 WorkBuddy CPS footer 推广条 -->
+      <div style="max-width:640px;margin:0 auto 22px;padding:12px 16px;border:1px solid #E5E7EB;border-radius:12px;background:#F9FAFB;display:flex;align-items:center;gap:12px;">
+        <a href="https://cloud.tencent.com/act/cps/redirect?redirect=6871&amp;cps_key=67b706032429841cde38a5f27b3aca89&amp;from=console&amp;cps_promotion_id=103055" target="_blank" rel="nofollow noopener sponsored" aria-hidden="true" tabindex="-1"><img src="https://freelamp.com/workbuddy-logo.jpg" alt="" loading="lazy" decoding="async" style="width:44px;height:44px;border-radius:10px;object-fit:cover;flex-shrink:0;"></a>
+        <a href="https://cloud.tencent.com/act/cps/redirect?redirect=6871&amp;cps_key=67b706032429841cde38a5f27b3aca89&amp;from=console&amp;cps_promotion_id=103055" target="_blank" rel="nofollow noopener sponsored" title="【腾讯云】WorkBuddy 全场景 AI 办公工作台，团队旗舰版低至198元/月" style="flex:1;min-width:0;color:#374151;text-decoration:none;font-size:13px;font-weight:600;line-height:1.55;text-align:left;">【腾讯云】WorkBuddy 全场景 AI 办公工作台，团队旗舰版低至198元/月</a>
+        <a href="https://cloud.tencent.com/act/cps/redirect?redirect=6871&amp;cps_key=67b706032429841cde38a5f27b3aca89&amp;from=console&amp;cps_promotion_id=103055" target="_blank" rel="nofollow noopener sponsored" style="flex-shrink:0;padding:6px 14px;border-radius:999px;background:#059669;color:#fff;font-size:12px;font-weight:600;text-decoration:none;">了解详情 ↗</a>
+      </div>
+
+      <p>© 2026 LeisureLinux · <a href="https://github.com/LeisureLinux/lore">GitHub</a> · <a href="/about-freelamp.html">关于 FreeLAMP</a> · <a href="/rss.xml">RSS 订阅</a> · <a href="/leisurelinux.html">LeisureLinux</a></p>
+      <p style="margin-top: 8px; font-size: 12px;">本文以 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> 协议开源</p>
+      <!-- 备案号占位:ICP 备案已按要求移除;需要时在此处加回 <p class="beian">…</p>
+      公安备案号待补充:把下方链接里的 recordcode 与文案替换成实际值
+      <a href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=待补充" target="_blank" rel="nofollow" style="margin-left: 12px;">沪公网安备 待补充号</a>
+      -->
+    </div>
+  </footer>
+
+  <script>
+    var SHARE = {
+      url: "https://freelamp.com/articles/2026-12-31_ntp-clock-sync-leap-second-abolished/",
+      title: "NTP \u600e\u4e48\u5bf9\u9f50\u65f6\u95f4\uff1a\u56db\u4e2a\u65f6\u95f4\u6233\u3001stratum\uff0c\u548c 2027 \u5e74\u8981\u5e9f\u6389\u7684\u95f0\u79d2"
+    };
+    function openShare(u) { window.open(u, '_blank', 'noopener,width=680,height=560'); }
+    function shareWechat() { window.open('https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=10&data=' + encodeURIComponent(SHARE.url), 'wechat_qr', 'width=380,height=420,noopener'); }
+  </script>
+</body>
+</html>
