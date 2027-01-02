@@ -17,6 +17,7 @@
 
 | 日期 | 标题 | 领域 |
 |------|------|------|
+| 2027-01-02 | [localhost 自带无数子域名：RFC 6761 早在 2013 年就定好了](https://freelamp.com/articles/2027-01-02_localhost-subdomains-rfc6761/) | localhost · RFC 6761 · Cookie · Secure Context · 浏览器 · Web 开发 |
 | 2026-12-19 | [FreeRDP 3.35：Kerberos 认证守护进程上线，远程桌面补齐企业认证](https://freelamp.com/articles/2026-12-19_freerdp-3-35-kerberos-lsa4posix/) | FreeRDP · RDP · Kerberos · lsa4posix · NVDA · 无障碍 · 编解码性能 |
 | 2026-12-17 | [Linux 镜像模式落地：RHEL 10.3 image builder CLI 转正](https://freelamp.com/articles/2026-12-17_rhel-10-3-image-builder-bootc/) | RHEL · bootc · image mode · 云镜像 · 容器 · 技术解读 |
 | 2026-12-16 | [OAuth 威胁的未来：AI Agent 让「能力」与「意图」彻底脱钩](https://freelamp.com/articles/2026-12-16_oauth-threats-agentic-intent-gap/) | OAuth · AI Agent · 提示注入 · Unit 42 · DPoP · 身份架构 |

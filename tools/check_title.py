@@ -221,6 +221,7 @@ CORE = {
     "dracut", "mkinitcpio", "systemd-boot", "grub", "shim", "sbverify",
     "ukify", "systemd-sysupdate", "rauc", "swupdate", "mender",
     "coreboot", "seabios", "ovmf", "edk2", "tpm2-tools",
+    "localhost", "rfc 6761", "rfc 6265", "cookie",
 }
 
 # 涉及 Linux 的：允许以这些组合开头
